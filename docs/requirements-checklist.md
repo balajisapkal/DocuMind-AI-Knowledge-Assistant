@@ -5,8 +5,8 @@ Status: Done (implemented and verified), Partial, or Planned.
 | ID | Requirement | Phase | Status | Evidence |
 |---|---|---|---|---|
 | F1 | Register and log in with JWT | 2 | Done | `AuthApiTest`, `AuthServiceTest`, `TokenServiceTest`, `auth.test.jsx`; checked in the browser on MySQL |
-| F2 | Upload, list, delete PDF/TXT, max 10 MB | 3 | Planned | |
-| F3 | Automatic ingestion with visible status | 3 | Planned | |
+| F2 | Upload, list, delete PDF/TXT, max 10 MB | 3 | Done | `DocumentApiTest`, `UploadValidatorTest`, `documents.test.jsx`; checked in the browser and API on MySQL |
+| F3 | Automatic ingestion with visible status | 3 | Done | `IngestionWorkerTest`, `test_documents_api.py`, `test_chunker.py`, `test_disconnect.py`; sample PDF reaches Ready |
 | F4 | Ask about all documents or one | 5, 6 | Planned | |
 | F5 | Citations or honest "could not find" | 5 | Planned | |
 | F6 | Chat history per user, visible in the UI | 5, 6 | Planned | |
@@ -21,7 +21,7 @@ Status: Done (implemented and verified), Partial, or Planned.
 |---|---|---|
 | Reject empty or >1000-character questions (both services) | 5 | Planned |
 | Detect prompt injection, refuse politely | 5, 6 | Planned |
-| PDF/TXT only, max 10 MB | 3 | Planned |
+| PDF/TXT only, max 10 MB | 3 | Done |
 | ~20 chat requests per minute per user | 6 | Planned |
 | Filter every vector search by userId | 4 | Planned |
 | Score threshold; document text is data only | 4, 5 | Planned |

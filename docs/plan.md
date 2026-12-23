@@ -11,7 +11,7 @@ Approved before Phase 1. "§" refers to sections of the project brief (DocuMind-
 | 3 | Follow-up memory is "should have", but §11 requires sample query 10 in the demo | Mandatory |
 | 4 | `/api/chat` has no conversation ID | Optional `conversationId`; new `GET /api/chat/history/{id}` |
 | 5 | Internal delete carries no user ID | Required `userId` query parameter |
-| 6 | 30 s timeout, but one question can need 3-4 LLM calls | 30 s for the whole question; separate limit for ingestion |
+| 6 | 30 s timeout, but one question can need 3-4 LLM calls | 30 s for the whole question; ingestion has its own limit (45 min in Python, 50 in Spring), because 10 MB of plain text takes about 16 minutes on a laptop CPU |
 | 7 | Scanned PDFs contain no text; OCR is not requested | Mark FAILED with a clear reason |
 | 8 | Spring Boot 3 and React 18 are past active support | Follow the brief; upgrade is a production follow-up |
 
