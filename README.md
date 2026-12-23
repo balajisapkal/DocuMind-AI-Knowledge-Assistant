@@ -2,8 +2,9 @@
 
 Upload documents and ask questions about them. Answers come only from your documents, with citations.
 
-**Status:** Phase 3 (documents) of 7. Users can register, log in, and upload, list and delete
-documents. Uploaded text is split, embedded and stored. Chat arrives in later phases: see the [plan](docs/plan.md) and
+**Status:** Phase 4 (Retriever Agent) of 7. Users can register, log in, and upload, list and delete
+documents. Uploaded text is split, embedded and stored, and the Retriever Agent can find passages in it.
+Chat arrives in the next phases: see the [plan](docs/plan.md) and
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture
@@ -93,6 +94,12 @@ cd frontend; npm test
 
 The second command tests with the real embedding model; the others use a fake one.
 
+To check retrieval on the sample questions with the configured LLM (`--no-llm` works without one):
+
+```powershell
+cd rag-service; .venv\Scripts\python scripts\check_retrieval.py
+```
+
 [samples/Acme_Leave_Policy.pdf](samples/Acme_Leave_Policy.pdf) is the test document from the project
 brief. Its footer contains a deliberate prompt injection.
 
@@ -105,6 +112,10 @@ brief. Its footer contains a deliberate prompt injection.
 | `CORS_ALLOWED_ORIGINS` | Backend | Optional, default http://localhost:5173 |
 | `RAG_INTERNAL_API_KEY` | Backend, RAG service | Shared key, 16+ characters |
 | `RAG_SERVICE_URL` | Backend | Address of the RAG service |
+| `LLM_PROVIDER` | RAG service | `gemini` (default), `openai` or `ollama` |
+| `GEMINI_API_KEY`, `OPENAI_API_KEY` | RAG service | Key for the chosen provider |
+| `LLM_MODEL` | RAG service | Default `gemini-3.5-flash-lite`; required for other providers |
+| `OLLAMA_BASE_URL` | RAG service | Optional, default http://localhost:11434 |
 | `CHROMA_HOST`, `CHROMA_PORT` | RAG service | Optional; without a host ChromaDB runs inside the service |
 | `LOG_LEVEL` | RAG service | DEBUG, INFO, WARNING or ERROR |
 | `SERVER_PORT` | Backend | Optional, default 8080 |

@@ -10,7 +10,7 @@ Status: Done (implemented and verified), Partial, or Planned.
 | F4 | Ask about all documents or one | 5, 6 | Planned | |
 | F5 | Citations or honest "could not find" | 5 | Planned | |
 | F6 | Chat history per user, visible in the UI | 5, 6 | Planned | |
-| F7 | Two-agent pipeline | 4, 5 | Planned | |
+| F7 | Two-agent pipeline | 4, 5 | Partial | Retriever Agent: `test_retriever.py`, `check_retrieval.py --no-llm` 11 of 11. Not yet run with a real LLM |
 | F8 | Guardrails (rows below) | 3-6 | Planned | |
 | F9 | Global error handling, validation, HTTP codes | 1+ | Partial | Shared error format in both services, including 401/403 from the security filters; endpoint cases follow with each feature |
 | S1 | Conversation memory | 5 | Planned | |
@@ -23,8 +23,8 @@ Status: Done (implemented and verified), Partial, or Planned.
 | Detect prompt injection, refuse politely | 5, 6 | Planned |
 | PDF/TXT only, max 10 MB | 3 | Done |
 | ~20 chat requests per minute per user | 6 | Planned |
-| Filter every vector search by userId | 4 | Planned |
-| Score threshold; document text is data only | 4, 5 | Planned |
+| Filter every vector search by userId | 4 | Done (`test_store.py`, `test_retriever.py`) |
+| Score threshold; document text is data only | 4, 5 | Partial (threshold 0.5 done; Answer Agent prompt in Phase 5) |
 | Answer from context only, at least one citation | 5 | Planned |
 | Never reveal prompts or keys; cap answer length | 5, 6 | Planned |
 | Mask emails and phone numbers in logs | 6 | Planned |
@@ -39,7 +39,7 @@ Status: Done (implemented and verified), Partial, or Planned.
 | Postman collection or OpenAPI | 1, 7 | Partial (contracts written) |
 | JUnit, pytest and frontend tests | 1+ | Partial |
 | docker-compose.yml, one command | 7 | Partial (draft: MySQL and ChromaDB; not run, Docker missing) |
-| Agent prompt files, guardrail results | 4-7 | Planned |
+| Agent prompt files, guardrail results | 4-7 | Partial (`retriever_agent.md`) |
 | AGENTS.md | 1 | Done |
 | AI usage report | 7 | Planned |
 | Demo and code walkthrough | 7 | Planned |
