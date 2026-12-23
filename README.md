@@ -103,6 +103,10 @@ cd backend; mvn spring-boot:run
 cd frontend; npm run dev
 ```
 
+Or in IntelliJ IDEA: open the repository folder, choose the `DocuMind` run configuration and press
+Run. Then open the `RAG service` tab in the Terminal panel: IntelliJ starts it only once the tab is
+shown. The Stop button stops the backend; press Ctrl+C in the two Terminal tabs to stop the rest.
+
 | Address | What |
 |---|---|
 | http://localhost:5173 | Application |

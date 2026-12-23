@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="DocuMind" type="CompoundRunConfigurationType">
+    <toRun name="RAG service" type="ShConfigurationType" />
+    <toRun name="Backend" type="Application" />
+    <toRun name="Frontend" type="ShConfigurationType" />
+    <method v="2" />
+  </configuration>
+</component>
