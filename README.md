@@ -64,18 +64,16 @@ Changing the database passwords later has no effect on an existing database volu
 
 ### Setup (Windows PowerShell, from the repository root)
 
-1. Create the database. In MySQL Workbench, or `mysql -u root -p`, run this with your own password:
-
-   ```sql
-   CREATE DATABASE documind CHARACTER SET utf8mb4;
-   CREATE USER 'documind'@'localhost' IDENTIFIED BY 'choose-a-password';
-   GRANT ALL PRIVILEGES ON documind.* TO 'documind'@'localhost';
-   ```
-
-2. Create `.env` and fill in `DB_PASSWORD`, `JWT_SECRET` and `RAG_INTERNAL_API_KEY`:
+1. Create `.env`, then replace every `change-me` with your own values:
 
    ```powershell
    Copy-Item .env.example .env
+   ```
+
+2. Create the database and its user from the values in `.env`. This asks for your MySQL root password:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\setup-database.ps1
    ```
 
 3. Install dependencies:
