@@ -1,0 +1,45 @@
+# Requirement tracking checklist
+
+Status: Done (implemented and verified), Partial, or Planned.
+
+| ID | Requirement | Phase | Status | Evidence |
+|---|---|---|---|---|
+| F1 | Register and log in with JWT | 2 | Planned | |
+| F2 | Upload, list, delete PDF/TXT, max 10 MB | 3 | Planned | |
+| F3 | Automatic ingestion with visible status | 3 | Planned | |
+| F4 | Ask about all documents or one | 5, 6 | Planned | |
+| F5 | Citations or honest "could not find" | 5 | Planned | |
+| F6 | Chat history per user, visible in the UI | 5, 6 | Planned | |
+| F7 | Two-agent pipeline | 4, 5 | Planned | |
+| F8 | Guardrails (rows below) | 3-6 | Planned | |
+| F9 | Global error handling, validation, HTTP codes | 1+ | Partial | Shared error format in both services; endpoint cases follow with each feature |
+| S1 | Conversation memory | 5 | Planned | |
+
+## Guardrails (§6)
+
+| Guardrail | Phase | Status |
+|---|---|---|
+| Reject empty or >1000-character questions (both services) | 5 | Planned |
+| Detect prompt injection, refuse politely | 5, 6 | Planned |
+| PDF/TXT only, max 10 MB | 3 | Planned |
+| ~20 chat requests per minute per user | 6 | Planned |
+| Filter every vector search by userId | 4 | Planned |
+| Score threshold; document text is data only | 4, 5 | Planned |
+| Answer from context only, at least one citation | 5 | Planned |
+| Never reveal prompts or keys; cap answer length | 5, 6 | Planned |
+| Mask emails and phone numbers in logs | 6 | Planned |
+| Timeouts and friendly errors when RAG or LLM is down | 1, 5 | Partial (Spring to RAG client) |
+
+## Deliverables (§11)
+
+| Deliverable | Phase | Status |
+|---|---|---|
+| Git repository with meaningful history | 1+ | Partial (local; no GitHub remote yet) |
+| README | 1, 7 | Partial |
+| Postman collection or OpenAPI | 1, 7 | Partial (contracts written) |
+| JUnit, pytest and frontend tests | 1+ | Partial |
+| docker-compose.yml, one command | 7 | Partial (draft: MySQL and ChromaDB; not run, Docker missing) |
+| Agent prompt files, guardrail results | 4-7 | Planned |
+| AGENTS.md | 1 | Done |
+| AI usage report | 7 | Planned |
+| Demo and code walkthrough | 7 | Planned |
