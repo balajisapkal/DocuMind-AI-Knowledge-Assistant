@@ -43,7 +43,7 @@ Status: Done (implemented and verified), Partial, or Planned.
 | Deliverable | Phase | Status |
 |---|---|---|
 | Git repository with meaningful history | 1+ | Partial (local; no GitHub remote yet) |
-| README | 1, 7 | Partial (a screenshot of a real answer is missing) |
+| README | 1, 7 | Done |
 | Postman collection or OpenAPI | 1, 7 | Done (both; the collection passes with Newman: 28 of 28 checks, stand-in LLM) |
 | JUnit, pytest and frontend tests | 1+ | Done |
 | docker-compose.yml, one command | 7 | Partial (complete, but never run: Docker missing. Image versions, Linux packages and file format were checked) |
