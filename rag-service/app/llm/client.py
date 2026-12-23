@@ -5,6 +5,7 @@ from http import HTTPStatus
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import Settings
 from app.core.errors import ServiceError
@@ -34,6 +35,17 @@ class LlmClient:
                 ) from exc
             raise _unavailable("LLM_UNAVAILABLE") from exc
         return reply.text.strip()
+
+    def complete_json[T: BaseModel](self, system: str, user: str, reply_type: type[T]) -> T:
+        """Like complete, for prompts that ask for one JSON object."""
+        reply = self.complete(system, user)
+        # Models often wrap JSON in a code block or add a sentence around it.
+        start, end = reply.find("{"), reply.rfind("}")
+        try:
+            return reply_type.model_validate_json(reply[start : end + 1])
+        except ValidationError as exc:
+            logger.warning("LLM reply was not valid %s JSON", reply_type.__name__)
+            raise _unavailable("LLM_INVALID_REPLY") from exc
 
 
 def create_llm_client(settings: Settings) -> LlmClient:

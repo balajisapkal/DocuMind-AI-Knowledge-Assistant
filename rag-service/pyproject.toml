@@ -1,7 +1,7 @@
 [project]
 name = "documind-rag-service"
 version = "0.1.0"
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.12,<3.15"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -11,7 +11,7 @@ markers = ["model: uses the real embedding model; run with -m model"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 extend-exclude = [".venv"]
 
 [tool.ruff.lint]

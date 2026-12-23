@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # unrelated ones below 0.5. Choose again after changing the model.
     min_score: float = Field(default=0.5, ge=0, le=1)
     history_messages: int = Field(default=6, ge=1)
+    max_answer_length: int = Field(default=2000, ge=100)
+    # For one whole question. Must stay below the backend's read-timeout of 30 seconds.
+    query_timeout_seconds: float = Field(default=27, gt=0)
 
     @field_validator("chroma_host", "gemini_api_key", "openai_api_key", mode="before")
     @classmethod

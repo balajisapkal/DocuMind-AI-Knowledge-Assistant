@@ -12,23 +12,13 @@ Uses a temporary vector store. Exits with 1 if a question finds the wrong page.
 import argparse
 import json
 import sys
-import tempfile
 from dataclasses import dataclass
-from pathlib import Path
-from uuid import uuid4
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from sample_setup import OTHER_USERS_FILE, sample_documents
 
-from app.agents.retriever import RetrieverAgent  # noqa: E402
-from app.core.config import Settings  # noqa: E402
-from app.ingestion.embedder import SentenceTransformerEmbedder  # noqa: E402
-from app.ingestion.service import IngestionService  # noqa: E402
-from app.llm.client import create_llm_client  # noqa: E402
-from app.schemas.chat import ChatTurn  # noqa: E402
-from app.vectorstore.store import ChunkStore, create_chroma_client  # noqa: E402
+from app.llm.client import LlmClient
+from app.schemas.chat import ChatTurn
 
-SAMPLE = ROOT.parent / "samples" / "Acme_Leave_Policy.pdf"
 MATERNITY = [
     ChatTurn(role="user", content="How long is maternity leave?"),
     ChatTurn(role="assistant", content="Maternity leave is 26 weeks."),
@@ -57,8 +47,11 @@ CASES = [
 ]
 
 
-class EchoLlm:
+class EchoLlm(LlmClient):
     """Returns the question unchanged."""
+
+    def __init__(self) -> None:
+        super().__init__(None)
 
     def complete(self, system: str, user: str) -> str:
         return json.loads(user)["question"]
@@ -67,27 +60,14 @@ class EchoLlm:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-llm", action="store_true", help="search with the question as it is")
-    use_llm = not parser.parse_args().no_llm
+    llm = EchoLlm() if parser.parse_args().no_llm else None
 
     failures = 0
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        settings = Settings(chroma_host=None, chroma_path=Path(folder))
-        embedder = SentenceTransformerEmbedder(
-            settings.embedding_model, settings.embedding_batch_size
-        )
-        store = ChunkStore(create_chroma_client(settings))
-        ingestion = IngestionService(settings, embedder, store)
-        user, other = uuid4(), uuid4()
-        ingestion.ingest(SAMPLE.read_bytes(), "application/pdf", SAMPLE.name, uuid4(), user)
-        ingestion.ingest(b"Salary of Ben: 100", "text/plain", "Salary.txt", uuid4(), other)
-        agent = RetrieverAgent(
-            settings, create_llm_client(settings) if use_llm else EchoLlm(), embedder, store
-        )
-
+    with sample_documents(llm) as sample:
         for case in CASES:
-            result = agent.retrieve(case.question, user, history=case.history)
+            result = sample.retriever.retrieve(case.question, sample.user_id, history=case.history)
             best = result.chunks[0] if result.chunks else None
-            leaked = any(chunk.filename == "Salary.txt" for chunk in result.chunks)
+            leaked = any(chunk.filename == OTHER_USERS_FILE for chunk in result.chunks)
             right_page = case.page == 0 or (best.page if best else None) == case.page
             ok = right_page and not leaked
             failures += not ok

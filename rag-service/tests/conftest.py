@@ -12,6 +12,7 @@ from fpdf import FPDF
 from app.core.config import Settings
 from app.core.errors import ServiceError
 from app.core.security import require_internal_key
+from app.llm.client import LlmClient
 from app.main import create_app
 
 INTERNAL_KEY = "test-internal-key-123"
@@ -32,10 +33,11 @@ class FakeEmbedder:
         return [[b / 255 for b in hashlib.sha256(t.encode()).digest()[:8]] for t in texts]
 
 
-class FakeLlm:
-    """Stands in for LlmClient: gives prepared replies and records what it was sent."""
+class FakeLlm(LlmClient):
+    """Gives prepared replies and records what it was sent."""
 
     def __init__(self, *replies: str) -> None:
+        super().__init__(None)
         self.replies = list(replies)
         self.calls: list[tuple[str, str]] = []
 
