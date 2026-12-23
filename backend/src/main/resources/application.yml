@@ -42,7 +42,7 @@ documind:
     read-timeout: 30s
     health-timeout: 3s
     # Must stay above the RAG service's ingest_timeout_seconds.
-    ingest-timeout: 15m
+    ingest-timeout: 50m
   ingestion:
     workers: 2
     queue-capacity: 100
