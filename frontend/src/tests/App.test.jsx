@@ -1,16 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../App.jsx';
 import apiClient, { ApiRequestError } from '../api/client.js';
-
-function renderAt(path) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
+import { renderAt, signIn } from './helpers.jsx';
 
 function healthBody(ragStatus) {
   return { data: { components: { db: { status: 'UP' }, ragService: { status: ragStatus } } } };
@@ -24,6 +15,7 @@ describe('App', () => {
   let get;
 
   beforeEach(() => {
+    signIn();
     get = vi.spyOn(apiClient, 'get');
   });
 
