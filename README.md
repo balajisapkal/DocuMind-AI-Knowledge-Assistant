@@ -2,9 +2,9 @@
 
 Upload documents and ask questions about them. Answers come only from your documents, with citations.
 
-**Status:** Phase 4 (Retriever Agent) of 7. Users can register, log in, and upload, list and delete
-documents. Uploaded text is split, embedded and stored, and the Retriever Agent can find passages in it.
-Chat arrives in the next phases: see the [plan](docs/plan.md) and
+**Status:** Phase 5 (Answer Agent and chat API) of 7. Users can register, log in, and upload, list and delete
+documents. Uploaded text is split, embedded and stored, and two agents answer questions
+about it through the chat API. The chat page arrives in the next phase: see the [plan](docs/plan.md) and
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture
@@ -98,6 +98,12 @@ To check retrieval on the sample questions with the configured LLM (`--no-llm` w
 
 ```powershell
 cd rag-service; .venv\Scripts\python scripts\check_retrieval.py
+```
+
+To check complete answers to the brief's sample questions (needs an LLM):
+
+```powershell
+cd rag-service; .venv\Scripts\python scripts\check_answers.py
 ```
 
 [samples/Acme_Leave_Policy.pdf](samples/Acme_Leave_Policy.pdf) is the test document from the project

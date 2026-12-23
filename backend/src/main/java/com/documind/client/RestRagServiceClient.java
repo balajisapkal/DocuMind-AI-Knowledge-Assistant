@@ -3,6 +3,8 @@ package com.documind.client;
 import com.documind.dto.ApiError;
 import com.documind.dto.RagHealthResponse;
 import com.documind.dto.RagIngestResponse;
+import com.documind.dto.RagQueryRequest;
+import com.documind.dto.RagQueryResponse;
 import com.documind.exception.ApiException;
 import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpTimeoutException;
@@ -71,6 +73,20 @@ public class RestRagServiceClient implements RagServiceClient {
                 .uri("/documents/{id}?userId={userId}", documentId, userId)
                 .retrieve()
                 .toBodilessEntity());
+    }
+
+    @Override
+    public RagQueryResponse query(RagQueryRequest request) {
+        RagQueryResponse response = call(() -> client.post()
+                .uri("/query")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .body(RagQueryResponse.class));
+        if (response == null || response.answer() == null || response.sources() == null) {
+            throw unavailable(null);
+        }
+        return response;
     }
 
     private static HttpEntity<Object> part(Object content, MediaType type) {

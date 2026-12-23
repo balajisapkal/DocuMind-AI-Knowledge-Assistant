@@ -6,11 +6,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.answerer import AnswerAgent
 from app.agents.retriever import RetrieverAgent
-from app.api import documents, health
+from app.api import documents, health, query
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import RequestLoggingMiddleware, configure_logging
+from app.graph.service import QueryService
 from app.ingestion.embedder import Embedder, SentenceTransformerEmbedder
 from app.ingestion.service import IngestionService
 from app.llm.client import LlmClient, create_llm_client
@@ -34,8 +36,11 @@ def create_app(
         )
         store = ChunkStore(create_chroma_client(settings))
         app.state.ingestion = IngestionService(settings, model, store)
-        app.state.retriever = RetrieverAgent(
-            settings, llm or create_llm_client(settings), model, store
+        llm_client = llm or create_llm_client(settings)
+        app.state.queries = QueryService(
+            settings,
+            RetrieverAgent(settings, llm_client, model, store),
+            AnswerAgent(llm_client),
         )
 
     @asynccontextmanager
@@ -49,4 +54,5 @@ def create_app(
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(documents.router)
+    app.include_router(query.router)
     return app

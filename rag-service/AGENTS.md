@@ -12,7 +12,8 @@ Python 3.13 (3.15 lacks ChromaDB dependencies on Windows), FastAPI, Pydantic, La
 - `app/llm` the only code that talks to an LLM provider
 - `app/agents` agents, their tools and prompt loading
 - `prompts/` one prompt file per agent
-- Added in later phases: `app/graph`, `app/guardrails`
+- `app/graph` the order of the agents
+- `app/guardrails` checks before and after the agents
 
 ## Conventions
 
@@ -24,6 +25,8 @@ Python 3.13 (3.15 lacks ChromaDB dependencies on Windows), FastAPI, Pydantic, La
 - Send user text and file names to the LLM as JSON data, never inside the system prompt.
 - Do not log questions, queries or provider error messages.
 - After changing the embedding model, chunking or retriever prompt, run `scripts/check_retrieval.py`.
+- After changing any prompt or the LLM, run `scripts/check_answers.py` and read the answers.
+- An answer without a citation from the supplied passages must never leave the service.
 - Slow work runs in threads: plain `def` endpoints or `run_in_threadpool`.
 - Do not add `BaseHTTPMiddleware`: it hides client disconnects, which ingestion relies on.
 - Tests never call a real LLM. Build the app with `create_app(settings, FakeEmbedder(), FakeLlm())`.

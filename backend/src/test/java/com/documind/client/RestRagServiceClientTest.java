@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.documind.client.RagServiceClient.IngestCommand;
 import com.documind.config.RagServiceProperties;
 import com.documind.config.RequestIdFilter;
+import com.documind.dto.RagQueryRequest;
+import com.documind.dto.RagQueryResponse;
 import com.documind.exception.ApiException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -17,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -151,6 +154,43 @@ class RestRagServiceClientTest {
         client.deleteDocument(DOCUMENT_ID, USER_ID);
 
         assertThat(request).hasValue("DELETE /documents/" + DOCUMENT_ID + "?userId=" + USER_ID);
+    }
+
+    @Test
+    void query_ok_sendsQuestionAndReadsAnswer() {
+        AtomicReference<String> received = new AtomicReference<>();
+        server.createContext("/query", exchange -> {
+            received.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            reply(exchange, 200, "{\"answer\":\"24 days.\",\"sources\":[{\"documentId\":\"" + DOCUMENT_ID
+                    + "\",\"document\":\"a.pdf\",\"page\":1,\"chunk\":2,\"score\":0.8}],"
+                    + "\"grounded\":true,\"blocked\":false,\"reason\":null}");
+        });
+
+        RagQueryResponse response = client.query(query());
+
+        assertThat(response).isEqualTo(new RagQueryResponse("24 days.",
+                List.of(new RagQueryResponse.Source(DOCUMENT_ID, "a.pdf", 1, 2, 0.8)), true, false, null));
+        assertThat(received.get()).contains("\"userId\":\"" + USER_ID + "\"",
+                "\"chatHistory\":[{\"role\":\"user\",\"content\":\"Hi\"}]");
+    }
+
+    @Test
+    void query_timeoutInsideRagService_isReportedAsTimeout() {
+        server.createContext("/query", exchange -> reply(exchange, 504,
+                "{\"status\":504,\"code\":\"QUERY_TIMEOUT\",\"message\":\"Too slow.\",\"fieldErrors\":[]}"));
+
+        assertFailure(() -> client.query(query()), HttpStatus.GATEWAY_TIMEOUT, "QUERY_TIMEOUT");
+    }
+
+    @Test
+    void query_unusableReply_isReportedAsUnavailable() {
+        server.createContext("/query", exchange -> reply(exchange, 200, "{}"));
+
+        assertFailure(() -> client.query(query()), HttpStatus.SERVICE_UNAVAILABLE, "RAG_SERVICE_UNAVAILABLE");
+    }
+
+    private static RagQueryRequest query() {
+        return new RagQueryRequest("How many?", USER_ID, null, List.of(new RagQueryRequest.Turn("user", "Hi")));
     }
 
     private static IngestCommand command(Path folder) throws IOException {

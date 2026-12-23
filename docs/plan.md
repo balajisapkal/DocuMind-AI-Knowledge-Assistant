@@ -27,6 +27,11 @@ Other assumptions:
 - Minimum similarity score is 0.5. On the sample document relevant questions scored 0.61 or more and
   unrelated ones 0.50 or less. Near misses overlap with real matches (resignation notice: 0.65), so
   the Answer Agent must reject those.
+- An answer costs three LLM calls: rewrite, draft, check. The check sees only the cited passages.
+  A failed check gives "could not find", never an unchecked answer.
+- If no answer can be produced (timeout, LLM down), nothing is saved to the history.
+- Refused questions are shown in the history but never sent to the agents as memory.
+- Deleting a document keeps old answers and the name of their source.
 - LLM provider defaults to Gemini and is swappable (OpenAI, Ollama).
 
 ## Security decisions
