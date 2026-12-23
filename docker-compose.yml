@@ -1,5 +1,8 @@
-# Phase 1 draft: infrastructure only. The three application services are added in
-# Phase 7. Ports are bound to localhost, and MySQL uses 3307 to avoid a local MySQL on 3306.
+# Starts everything: docker compose up --build
+# Only the application is needed in the browser: http://localhost:5173
+# Ports are bound to this computer. MySQL and ChromaDB are reachable only by the services.
+name: documind
+
 services:
   mysql:
     image: mysql:8.4
@@ -8,23 +11,78 @@ services:
       MYSQL_USER: ${DB_USERNAME:?set in .env}
       MYSQL_PASSWORD: ${DB_PASSWORD:?set in .env}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env}
-    ports:
-      - "127.0.0.1:3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
+      # Over TCP, because the temporary server used for the first setup has no network.
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 30s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
 
   chromadb:
     image: chromadb/chroma:1.5.9
-    ports:
-      - "127.0.0.1:8001:8000"
     volumes:
       - chroma-data:/data
+    restart: unless-stopped
+
+  rag-service:
+    build: ./rag-service
+    environment:
+      RAG_INTERNAL_API_KEY: ${RAG_INTERNAL_API_KEY:?set in .env}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      # Names without a value are taken from .env and left out if they are not set there.
+      LOG_LEVEL:
+      LLM_PROVIDER:
+      LLM_MODEL:
+      GEMINI_API_KEY:
+      OPENAI_API_KEY:
+      # Inside a container, localhost is the container itself.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - chromadb
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    # Also covers a start before ChromaDB is ready.
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/documind
+      DB_USERNAME: ${DB_USERNAME:?set in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set in .env}
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      RAG_INTERNAL_API_KEY: ${RAG_INTERNAL_API_KEY:?set in .env}
+      RAG_SERVICE_URL: http://rag-service:8000
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      # Not "healthy": the backend works without the RAG service and reports it as down.
+      rag-service:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
 
 volumes:
   mysql-data:
