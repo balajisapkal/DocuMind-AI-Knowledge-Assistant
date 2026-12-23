@@ -24,7 +24,8 @@ CREATE USER IF NOT EXISTS '$user'@'localhost' IDENTIFIED BY '$password';
 GRANT ALL PRIVILEGES ON $database.* TO '$user'@'localhost';
 "@
 # With MYSQL_PWD set, mysql does not need to ask.
-$ask = if ($env:MYSQL_PWD) { @() } else { @('--password') }
+# The outer @() keeps a single option an array; a plain string would be split into letters.
+$ask = @(if (-not $env:MYSQL_PWD) { '--password' })
 $sql | mysql @server --user=root @ask
 if ($LASTEXITCODE -ne 0) { throw 'MySQL refused the setup. See the message above.' }
 
