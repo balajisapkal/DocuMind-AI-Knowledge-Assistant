@@ -38,12 +38,13 @@ class Settings(BaseSettings):
     # given up on is never stored afterwards.
     ingest_timeout_seconds: float = 2700
 
-    llm_provider: Literal["gemini", "openai", "ollama"] = "gemini"
+    llm_provider: Literal["gemini", "openai", "groq", "ollama"] = "gemini"
     llm_model: str = "gemini-3.5-flash-lite"
     # Per call. A question needs several calls within the backend's 30 seconds.
     llm_timeout_seconds: float = Field(default=12, gt=0)
     gemini_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
     ollama_base_url: str = "http://localhost:11434"
 
     retrieval_top_k: int = Field(default=5, ge=1, le=20)
@@ -55,7 +56,9 @@ class Settings(BaseSettings):
     # For one whole question. Must stay below the backend's read-timeout of 30 seconds.
     query_timeout_seconds: float = Field(default=27, gt=0)
 
-    @field_validator("chroma_host", "gemini_api_key", "openai_api_key", mode="before")
+    @field_validator(
+        "chroma_host", "gemini_api_key", "openai_api_key", "groq_api_key", mode="before"
+    )
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value

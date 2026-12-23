@@ -12,6 +12,8 @@ from app.core.errors import ServiceError
 
 logger = logging.getLogger("documind.llm")
 
+_GROQ_URL = "https://api.groq.com/openai/v1"
+
 
 class LlmClient:
     def __init__(self, model: BaseChatModel | None) -> None:
@@ -32,6 +34,12 @@ class LlmClient:
                     HTTPStatus.GATEWAY_TIMEOUT,
                     "LLM_TIMEOUT",
                     "The assistant took too long to respond. Please try again.",
+                ) from exc
+            if getattr(exc, "status_code", None) == HTTPStatus.TOO_MANY_REQUESTS:
+                raise ServiceError(
+                    HTTPStatus.SERVICE_UNAVAILABLE,
+                    "LLM_RATE_LIMITED",
+                    "The assistant is busy. Please wait a minute and try again.",
                 ) from exc
             raise _unavailable("LLM_UNAVAILABLE") from exc
         return reply.text.strip()
@@ -73,6 +81,22 @@ def _create_model(settings: Settings) -> BaseChatModel | None:
 
         return ChatOpenAI(
             model=name, api_key=settings.openai_api_key, timeout=timeout, max_retries=1
+        )
+    if settings.llm_provider == "groq":
+        if settings.groq_api_key is None:
+            return None
+        from langchain_openai import ChatOpenAI
+
+        # Groq offers the OpenAI API. No retries: its low limits ask for waits of up to a
+        # minute, longer than a question may take.
+        return ChatOpenAI(
+            model=name,
+            base_url=_GROQ_URL,
+            api_key=settings.groq_api_key,
+            timeout=timeout,
+            max_retries=0,
+            # These models think before they answer; less of it saves time and tokens.
+            reasoning_effort="low" if name.startswith("openai/gpt-oss") else None,
         )
     if settings.gemini_api_key is None:
         return None

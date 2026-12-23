@@ -10,7 +10,7 @@ contain no answer, DocuMind says so.
 |---|---|
 | ![Documents page with two files that are ready](docs/images/documents.jpg) | ![Chat page refusing to show its system prompt](docs/images/chat-refusal.jpg) |
 
-**Status:** complete except for checks that need a real LLM or Docker; see the
+**Status:** complete except for some checks that need a real LLM or Docker; see the
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture
@@ -64,18 +64,16 @@ Changing the database passwords later has no effect on an existing database volu
 
 ### Setup (Windows PowerShell, from the repository root)
 
-1. Create the database. In MySQL Workbench, or `mysql -u root -p`, run this with your own password:
-
-   ```sql
-   CREATE DATABASE documind CHARACTER SET utf8mb4;
-   CREATE USER 'documind'@'localhost' IDENTIFIED BY 'choose-a-password';
-   GRANT ALL PRIVILEGES ON documind.* TO 'documind'@'localhost';
-   ```
-
-2. Create `.env` and fill in `DB_PASSWORD`, `JWT_SECRET` and `RAG_INTERNAL_API_KEY`:
+1. Create `.env`, then replace every `change-me` with your own values:
 
    ```powershell
    Copy-Item .env.example .env
+   ```
+
+2. Create the database and its user from the values in `.env`. This asks for your MySQL root password:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\setup-database.ps1
    ```
 
 3. Install dependencies:
@@ -145,7 +143,8 @@ To check retrieval on the sample questions with the configured LLM (`--no-llm` w
 cd rag-service; .venv\Scripts\python scripts\check_retrieval.py
 ```
 
-To check complete answers (needs an LLM; about 70 calls, `--pause 15` helps with rate limits):
+To check complete answers (needs an LLM; about 70 calls; for Groq's free tier add `--pause 25`, and
+`--group brief` to ask only the brief's questions):
 
 ```powershell
 cd rag-service; .venv\Scripts\python scripts\check_answers.py
@@ -164,8 +163,8 @@ is a second, invented document for more questions.
 | `CORS_ALLOWED_ORIGINS` | Backend | Optional, default http://localhost:5173 |
 | `RAG_INTERNAL_API_KEY` | Backend, RAG service | Shared key, 16+ characters |
 | `RAG_SERVICE_URL` | Backend | Address of the RAG service |
-| `LLM_PROVIDER` | RAG service | `gemini` (default), `openai` or `ollama` |
-| `GEMINI_API_KEY`, `OPENAI_API_KEY` | RAG service | Key for the chosen provider |
+| `LLM_PROVIDER` | RAG service | `gemini` (default), `groq`, `openai` or `ollama` |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY` | RAG service | Key for the chosen provider |
 | `LLM_MODEL` | RAG service | Default `gemini-3.5-flash-lite`; required for other providers |
 | `OLLAMA_BASE_URL` | RAG service | Optional, default http://localhost:11434 |
 | `CHROMA_HOST`, `CHROMA_PORT` | RAG service | Optional; without a host ChromaDB runs inside the service |

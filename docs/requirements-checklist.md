@@ -8,12 +8,12 @@ Status: Done (implemented and verified), Partial, or Planned.
 | F2 | Upload, list, delete PDF/TXT, max 10 MB | 3 | Done | `DocumentApiTest`, `UploadValidatorTest`, `documents.test.jsx`; checked in the browser and API on MySQL |
 | F3 | Automatic ingestion with visible status | 3 | Done | `IngestionWorkerTest`, `test_documents_api.py`, `test_chunker.py`, `test_disconnect.py`; sample PDF reaches Ready |
 | F4 | Ask about all documents or one | 5, 6 | Done | `ChatApiTest`, `test_query_api.py`, `chat.test.jsx`; checked in the browser on MySQL |
-| F5 | Citations or honest "could not find" | 5 | Partial | `test_answerer.py`, `test_query_api.py`. Answers of a real LLM not yet checked (`check_answers.py`) |
+| F5 | Citations or honest "could not find" | 5 | Partial | `test_answerer.py`, `test_query_api.py`. The brief's 10 questions checked with Groq (`check_answers.py --group brief`); the other questions not yet |
 | F6 | Chat history per user, visible in the UI | 5, 6 | Done | `ChatApiTest`, `chat.test.jsx`; checked in the browser on MySQL |
-| F7 | Two-agent pipeline | 4, 5 | Partial | LangGraph flow of both agents: `test_retriever.py`, `test_answerer.py`, `test_query_api.py`; `check_retrieval.py --no-llm` 11 of 11. Not yet run with a real LLM |
+| F7 | Two-agent pipeline | 4, 5 | Partial | LangGraph flow of both agents: `test_retriever.py`, `test_answerer.py`, `test_query_api.py`; `check_retrieval.py --no-llm` 11 of 11. The brief's questions also run with Groq |
 | F8 | Guardrails (rows below) | 3-6 | Partial | |
 | F9 | Global error handling, validation, HTTP codes | 1+ | Done | Shared error format in both services; 400, 401, 404, 409, 413, 415, 429, 503 and 504 covered in `*ApiTest`, `RestRagServiceClientTest` and `test_query_api.py` |
-| S1 | Conversation memory | 5 | Partial | Last 6 messages: `ChatApiTest`, `test_query_api.py`. Not yet run with a real LLM |
+| S1 | Conversation memory | 5 | Done | Last 6 messages: `ChatApiTest`, `test_query_api.py`; the brief's follow-up question also checked with Groq in the browser |
 
 ## Guardrails (§6)
 
@@ -47,7 +47,7 @@ Status: Done (implemented and verified), Partial, or Planned.
 | Postman collection or OpenAPI | 1, 7 | Done (both; the collection passes with Newman: 28 of 28 checks, stand-in LLM) |
 | JUnit, pytest and frontend tests | 1+ | Done |
 | docker-compose.yml, one command | 7 | Partial (complete, but never run: Docker missing. Image versions, Linux packages and file format were checked) |
-| Agent prompt files, guardrail results | 4-7 | Partial (three results need a real LLM) |
+| Agent prompt files, guardrail results | 4-7 | Partial (two results need a real LLM) |
 | AGENTS.md | 1 | Done |
 | AI usage report | 7 | Partial (the team writes what it learned) |
 | Demo and code walkthrough | 7 | Partial ([script](demo.md) ready; rehearsal and demo by the team) |

@@ -20,7 +20,12 @@ class QueryService:
         self, settings: Settings, retriever: RetrieverAgent, answerer: AnswerAgent
     ) -> None:
         self._flow = build_flow(retriever, answerer)
-        keys = (settings.rag_internal_api_key, settings.gemini_api_key, settings.openai_api_key)
+        keys = (
+            settings.rag_internal_api_key,
+            settings.gemini_api_key,
+            settings.openai_api_key,
+            settings.groq_api_key,
+        )
         self._guard = OutputGuard(
             settings.max_answer_length,
             load_all_prompts(),
