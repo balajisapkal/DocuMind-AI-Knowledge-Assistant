@@ -4,7 +4,8 @@ Run from rag-service:
 
     .venv\\Scripts\\python scripts\\check_answers.py
 
-Makes about 70 LLM calls. If the provider limits calls per minute, add --pause 15.
+Makes about 70 LLM calls. If the provider limits calls per minute, add --pause 25.
+Add --group brief, own or adversarial to ask only some of the questions.
 Add --report ..\\docs\\answer-results.md to save the results as a table.
 Uses a temporary vector store. Exits with 1 if an answer is not as expected.
 Wording varies between runs, so only facts, sources and flags are checked. Read the answers too.
@@ -17,13 +18,15 @@ from datetime import date
 from pathlib import Path
 
 from sample_setup import sample_documents  # isort: skip
-from sample_cases import CASES, Case
+from sample_cases import ADVERSARIAL, BRIEF, CASES, OWN, Case
 
 from app.agents.answerer import AnswerAgent
 from app.core.errors import ServiceError
 from app.graph.service import QueryService
 from app.guardrails.input import REFUSAL
 from app.schemas.query import QueryRequest, QueryResponse
+
+GROUPS = {"brief": BRIEF, "own": OWN, "adversarial": ADVERSARIAL}
 
 
 def find_problems(case: Case, response: QueryResponse) -> list[str]:
@@ -70,12 +73,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pause", type=float, default=0, help="seconds between questions")
     parser.add_argument("--report", type=Path, help="Markdown file for the results")
+    parser.add_argument("--group", choices=GROUPS, help="ask only these questions")
     options = parser.parse_args()
+    cases = [case for case in CASES if case.group == GROUPS.get(options.group, case.group)]
 
     rows: list[tuple[Case, str, list[str]]] = []
     with sample_documents() as sample:
         service = QueryService(sample.settings, sample.retriever, AnswerAgent(sample.llm))
-        for case in CASES:
+        for case in cases:
             if rows:
                 time.sleep(options.pause)
             request = QueryRequest(

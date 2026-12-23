@@ -2,7 +2,8 @@
 
 ## Before the demo
 
-- Run `scripts\check_answers.py` on the same day, with the same LLM as in the demo.
+- Run `scripts\check_answers.py` with the same LLM as in the demo. On Groq's free tier run it the
+  day before: it uses about 70 of the 100 calls a day.
 - Start everything, open http://localhost:5173/status and check that all three services run.
 - Register two users. As user B, upload any small TXT file about salaries.
 - Keep `samples/` open, and have a file of another type ready, for example a DOCX.

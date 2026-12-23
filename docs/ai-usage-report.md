@@ -18,7 +18,8 @@ phase before it was merged. Commits written with it carry a `Co-Authored-By` lin
   longer document lowered the weakest correct match to 0.56.
 - The first chat layout pushed the question box off small screens. Only the browser check showed it.
 
-**Limits.** Tests written by the same tool can share its blind spots, and no real LLM has answered
-the sample questions yet. The results are in [guardrail-tests.md](guardrail-tests.md).
+**Limits.** Tests written by the same tool can share its blind spots, and a real LLM (Groq,
+`openai/gpt-oss-120b`) has so far only answered the brief's 10 questions. It first left out rules
+and deadlines in 2 of them, which a clearer prompt fixed. The guardrail results are in [guardrail-tests.md](guardrail-tests.md).
 
 **What the team learned.** _To be written by the team, in its own words._

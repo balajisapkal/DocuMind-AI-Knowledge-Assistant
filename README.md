@@ -10,7 +10,7 @@ contain no answer, DocuMind says so.
 |---|---|
 | ![Documents page with two files that are ready](docs/images/documents.jpg) | ![Chat page refusing to show its system prompt](docs/images/chat-refusal.jpg) |
 
-**Status:** complete except for checks that need a real LLM or Docker; see the
+**Status:** complete except for some checks that need a real LLM or Docker; see the
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture
@@ -143,7 +143,8 @@ To check retrieval on the sample questions with the configured LLM (`--no-llm` w
 cd rag-service; .venv\Scripts\python scripts\check_retrieval.py
 ```
 
-To check complete answers (needs an LLM; about 70 calls, `--pause 15` helps with rate limits):
+To check complete answers (needs an LLM; about 70 calls; for Groq's free tier add `--pause 25`, and
+`--group brief` to ask only the brief's questions):
 
 ```powershell
 cd rag-service; .venv\Scripts\python scripts\check_answers.py
