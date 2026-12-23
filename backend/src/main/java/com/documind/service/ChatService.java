@@ -22,14 +22,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class ChatService {
 
+    private final ChatRateLimiter rateLimiter;
     private final RagServiceClient ragService;
     private final ConversationStore store;
     private final DocumentRepository documents;
     private final ConversationRepository conversations;
     private final MessageRepository messages;
 
-    public ChatService(RagServiceClient ragService, ConversationStore store, DocumentRepository documents,
-            ConversationRepository conversations, MessageRepository messages) {
+    public ChatService(ChatRateLimiter rateLimiter, RagServiceClient ragService, ConversationStore store,
+            DocumentRepository documents, ConversationRepository conversations, MessageRepository messages) {
+        this.rateLimiter = rateLimiter;
         this.ragService = ragService;
         this.store = store;
         this.documents = documents;
@@ -39,6 +41,7 @@ public class ChatService {
 
     /** If no answer can be produced, nothing is saved and the user can ask again. */
     public ChatResponse ask(UUID userId, ChatRequest request) {
+        rateLimiter.countQuestion(userId);
         String question = request.question().strip();
         List<RagQueryRequest.Turn> memory = request.conversationId() == null
                 ? List.of()

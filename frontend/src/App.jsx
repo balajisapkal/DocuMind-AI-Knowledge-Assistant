@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import AppLayout from './components/AppLayout.jsx';
 import AuthProvider from './context/AuthProvider.jsx';
+import ChatPage from './pages/ChatPage.jsx';
 import DocumentsPage from './pages/DocumentsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -20,6 +21,7 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute />}>
             <Route index element={<DocumentsPage />} />
+            <Route path="chat/:conversationId?" element={<ChatPage />} />
           </Route>
           <Route path="status" element={<StatusPage />} />
           <Route path="*" element={<NotFoundPage />} />

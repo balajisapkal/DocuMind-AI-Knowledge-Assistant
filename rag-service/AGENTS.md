@@ -5,7 +5,7 @@ Python 3.13 (3.15 lacks ChromaDB dependencies on Windows), FastAPI, Pydantic, La
 ## Structure
 
 - `app/api` routes only
-- `app/core` settings, logging, errors, internal authentication
+- `app/core` settings, logging with masking of personal data, errors, internal authentication
 - `app/schemas` Pydantic request and response models
 - `app/ingestion` parse, chunk, embed; `service.py` runs the pipeline
 - `app/vectorstore` all ChromaDB access

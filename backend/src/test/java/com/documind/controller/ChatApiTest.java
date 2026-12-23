@@ -240,6 +240,19 @@ class ChatApiTest {
     }
 
     @Test
+    void ask_moreThan20QuestionsInAMinute_returns429ForThatUserOnly() throws Exception {
+        answerWith(grounded("Answer."));
+        for (int i = 0; i < 20; i++) {
+            ask(asha, "Question", null, null).andExpect(status().isOk());
+        }
+
+        ask(asha, "Question", null, null)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        ask(ben, "Question", null, null).andExpect(status().isOk());
+    }
+
+    @Test
     void ask_longQuestion_getsAShortTitle() throws Exception {
         answerWith(grounded("Answer."));
 

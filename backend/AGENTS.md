@@ -11,6 +11,7 @@ Java 17, Spring Boot 3.5, Maven, Spring Data JPA, Flyway, MySQL 8.
 - `dto` request and response records
 - `client` calls to the RAG service
 - `security` JWT creation, filter rules, 401/403 responses
+- `logging` masks personal data in every log line
 - `validation` custom Bean Validation constraints
 - `config`, `exception` cross-cutting setup and error handling
 

@@ -9,6 +9,8 @@ from contextvars import ContextVar
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.masking import add_masking
+
 REQUEST_ID_HEADER = "X-Request-Id"
 _VALID_REQUEST_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
 _request_id: ContextVar[str] = ContextVar("request_id", default="-")
@@ -28,6 +30,11 @@ def configure_logging(level: str) -> None:
     handler.setFormatter(
         logging.Formatter("%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s")
     )
+    add_masking(handler)
+    # Libraries log through uvicorn's handlers or Python's handler of last resort.
+    uvicorn_loggers = (logging.getLogger("uvicorn"), logging.getLogger("uvicorn.access"))
+    for other in (*(h for log in uvicorn_loggers for h in log.handlers), logging.lastResort):
+        add_masking(other)
     root = logging.getLogger("documind")
     root.handlers = [handler]
     root.setLevel(level)
