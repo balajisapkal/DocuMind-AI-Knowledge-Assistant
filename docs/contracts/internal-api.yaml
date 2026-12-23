@@ -36,11 +36,15 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required: [file, documentId, userId]
+              required: [file, documentId, userId, filename]
               properties:
                 file: { type: string, format: binary }
                 documentId: { type: string, format: uuid }
                 userId: { type: string, format: uuid }
+                filename:
+                  type: string
+                  maxLength: 255
+                  description: Addition - original name as UTF-8, shown in citations
       responses:
         '200':
           description: Stored
@@ -53,8 +57,10 @@ paths:
                   documentId: { type: string, format: uuid }
                   chunkCount: { type: integer, minimum: 1 }
         '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
         '415': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        '504': { $ref: '#/components/responses/Error' }
   /query:
     post:
       summary: Run guardrails and both agents for one question
