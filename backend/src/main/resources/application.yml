@@ -43,6 +43,8 @@ documind:
     health-timeout: 3s
     # Must stay above the RAG service's ingest_timeout_seconds.
     ingest-timeout: 50m
+  chat:
+    questions-per-minute: 20
   ingestion:
     workers: 2
     queue-capacity: 100
