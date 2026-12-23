@@ -4,7 +4,7 @@ Status: Done (implemented and verified), Partial, or Planned.
 
 | ID | Requirement | Phase | Status | Evidence |
 |---|---|---|---|---|
-| F1 | Register and log in with JWT | 2 | Planned | |
+| F1 | Register and log in with JWT | 2 | Done | `AuthApiTest`, `AuthServiceTest`, `TokenServiceTest`, `auth.test.jsx`; checked in the browser on MySQL |
 | F2 | Upload, list, delete PDF/TXT, max 10 MB | 3 | Planned | |
 | F3 | Automatic ingestion with visible status | 3 | Planned | |
 | F4 | Ask about all documents or one | 5, 6 | Planned | |
@@ -12,7 +12,7 @@ Status: Done (implemented and verified), Partial, or Planned.
 | F6 | Chat history per user, visible in the UI | 5, 6 | Planned | |
 | F7 | Two-agent pipeline | 4, 5 | Planned | |
 | F8 | Guardrails (rows below) | 3-6 | Planned | |
-| F9 | Global error handling, validation, HTTP codes | 1+ | Partial | Shared error format in both services; endpoint cases follow with each feature |
+| F9 | Global error handling, validation, HTTP codes | 1+ | Partial | Shared error format in both services, including 401/403 from the security filters; endpoint cases follow with each feature |
 | S1 | Conversation memory | 5 | Planned | |
 
 ## Guardrails (§6)

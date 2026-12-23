@@ -2,8 +2,8 @@
 
 Upload documents and ask questions about them. Answers come only from your documents, with citations.
 
-**Status:** Phase 1 (foundation) of 7. The three services run and report their health.
-Accounts, uploads and chat arrive in later phases: see the [plan](docs/plan.md) and
+**Status:** Phase 2 (authentication) of 7. Users can register, log in and log out.
+Uploads and chat arrive in later phases: see the [plan](docs/plan.md) and
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture
@@ -33,7 +33,7 @@ API contracts: [public](docs/contracts/public-api.yaml), [internal](docs/contrac
    GRANT ALL PRIVILEGES ON documind.* TO 'documind'@'localhost';
    ```
 
-2. Create `.env` and fill in `DB_PASSWORD` and `RAG_INTERNAL_API_KEY`:
+2. Create `.env` and fill in `DB_PASSWORD`, `JWT_SECRET` and `RAG_INTERNAL_API_KEY`:
 
    ```powershell
    Copy-Item .env.example .env
@@ -89,6 +89,8 @@ cd frontend; npm test
 | Name | Used by | Purpose |
 |---|---|---|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Backend | MySQL connection |
+| `JWT_SECRET` | Backend | Signs login tokens, 32+ characters |
+| `CORS_ALLOWED_ORIGINS` | Backend | Optional, default http://localhost:5173 |
 | `RAG_INTERNAL_API_KEY` | Backend, RAG service | Shared key, 16+ characters |
 | `RAG_SERVICE_URL` | Backend | Address of the RAG service |
 | `LOG_LEVEL` | RAG service | DEBUG, INFO, WARNING or ERROR |
