@@ -31,7 +31,9 @@ Other assumptions:
   A failed check gives "could not find", never an unchecked answer.
 - If no answer can be produced (timeout, LLM down), nothing is saved to the history.
 - Refused questions are shown in the history but never sent to the agents as memory.
-- Deleting a document keeps old answers and the name of their source.
+- Chat is limited to 20 questions in any 60 seconds per user (`documind.chat.questions-per-minute`).
+  The count is kept in memory, so several backend instances would each allow the full limit.
+- Both services mask emails and phone numbers in finished log lines, stack traces included.
 - LLM provider defaults to Gemini and is swappable (OpenAI, Ollama).
 
 ## Security decisions

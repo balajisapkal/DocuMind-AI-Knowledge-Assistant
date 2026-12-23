@@ -2,9 +2,9 @@
 
 Upload documents and ask questions about them. Answers come only from your documents, with citations.
 
-**Status:** Phase 5 (Answer Agent and chat API) of 7. Users can register, log in, and upload, list and delete
-documents. Uploaded text is split, embedded and stored, and two agents answer questions
-about it through the chat API. The chat page arrives in the next phase: see the [plan](docs/plan.md) and
+**Status:** Phase 6 (chat page and guardrails) of 7. Users can register, log in, and upload, list and
+delete documents. Uploaded text is split, embedded and stored, and two agents answer questions
+about it on the chat page. Docker setup and the final documents follow: see the [plan](docs/plan.md) and
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture

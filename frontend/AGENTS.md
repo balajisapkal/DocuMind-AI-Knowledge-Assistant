@@ -16,6 +16,7 @@ React 18, Vite, React Router, Axios, Tailwind CSS. JavaScript with JSX.
 
 - Function components, PascalCase filenames; hooks start with `use`.
 - Call only Spring Boot, through relative URLs. Vite proxies them in development.
+- To show another conversation, mount `Conversation` again with a new `key`.
 - Read login state with `useAuth()`. The API client attaches the token and handles 401.
 - API functions reject with `ApiRequestError`; components show its message.
 - Every data view handles loading, error and empty states.
