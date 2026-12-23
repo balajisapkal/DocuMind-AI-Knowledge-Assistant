@@ -1,0 +1,145 @@
+openapi: 3.0.3
+info:
+  title: DocuMind Internal RAG API
+  version: 1.0.0
+  description: >
+    Contract between Spring Boot and the Python RAG service (brief, section 7).
+    Every endpoint except /health requires the X-Internal-Api-Key header.
+    Callers may send X-Request-Id; it is echoed back and written to the logs.
+servers:
+  - url: http://localhost:8000
+security:
+  - internalKey: []
+paths:
+  /health:
+    get:
+      summary: Health check used by Docker Compose and Spring Boot
+      security: []
+      responses:
+        '200':
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, version]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  service: { type: string, example: documind-rag-service }
+                  version: { type: string, example: 0.1.0 }
+  /ingest:
+    post:
+      summary: Parse, chunk, embed and store a document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, documentId, userId]
+              properties:
+                file: { type: string, format: binary }
+                documentId: { type: string, format: uuid }
+                userId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [documentId, chunkCount]
+                properties:
+                  documentId: { type: string, format: uuid }
+                  chunkCount: { type: integer, minimum: 1 }
+        '401': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /query:
+    post:
+      summary: Run guardrails and both agents for one question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question, userId]
+              properties:
+                question: { type: string, minLength: 1, maxLength: 1000 }
+                userId: { type: string, format: uuid }
+                documentId: { type: string, format: uuid, nullable: true }
+                chatHistory:
+                  type: array
+                  default: []
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: { type: string, enum: [user, assistant] }
+                      content: { type: string }
+      responses:
+        '200':
+          description: Answer, "not found", or refusal
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, sources, grounded, blocked]
+                properties:
+                  answer: { type: string }
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required: [documentId, document, score]
+                      properties:
+                        documentId: { type: string, format: uuid }
+                        document: { type: string }
+                        page: { type: integer, nullable: true }
+                        chunk: { type: integer }
+                        score: { type: number, format: double }
+                  grounded: { type: boolean }
+                  blocked: { type: boolean }
+                  reason: { type: string, nullable: true, example: prompt_injection }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+        '504': { $ref: '#/components/responses/Error' }
+  /documents/{id}:
+    delete:
+      summary: Remove all embeddings of a document (idempotent)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: userId
+          in: query
+          required: true
+          description: Addition - keeps deletion scoped to the owner
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: 'Removed, or nothing to remove' }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    internalKey: { type: apiKey, in: header, name: X-Internal-Api-Key }
+  responses:
+    Error:
+      description: Error in the shared format
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [timestamp, status, code, message, fieldErrors]
+            properties:
+              timestamp: { type: string, format: date-time }
+              status: { type: integer }
+              code: { type: string }
+              message: { type: string }
+              fieldErrors:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    field: { type: string }
+                    message: { type: string }
