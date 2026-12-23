@@ -29,18 +29,25 @@ Status: Done (implemented and verified), Partial, or Planned.
 | Never reveal prompts or keys; cap answer length | 5, 6 | Done (`test_output_guardrail.py`, `test_query_api.py`) |
 | Mask emails and phone numbers in logs | 6 | Done (`MaskingPatternLayoutTest`, `test_masking.py`) |
 | Timeouts and friendly errors when RAG or LLM is down | 1, 5 | Done (`RestRagServiceClientTest`, `ChatApiTest`, `test_llm_client.py`, `test_query_api.py`; checked live) |
-| Adversarial test questions, five per member | 5, 7 | Partial (`test_input_guardrail.py`, `ChatApiTest`, `check_answers.py`; the team adds its own) |
+| Adversarial test questions, five per member | 5, 7 | Partial (21 cases in [guardrail-tests.md](guardrail-tests.md); each member still adds their own five) |
+
+## Tips (§12)
+
+| Tip | Status |
+|---|---|
+| Automate the sample queries, add 10 questions on another document | Partial (retrieval: `test_samples.py`, all pass; answers: `check_answers.py`, needs a real LLM) |
+| Add the mentor as collaborator | Open (needs the GitHub repository) |
 
 ## Deliverables (§11)
 
 | Deliverable | Phase | Status |
 |---|---|---|
 | Git repository with meaningful history | 1+ | Partial (local; no GitHub remote yet) |
-| README | 1, 7 | Partial |
-| Postman collection or OpenAPI | 1, 7 | Partial (contracts written) |
-| JUnit, pytest and frontend tests | 1+ | Partial |
-| docker-compose.yml, one command | 7 | Partial (draft: MySQL and ChromaDB; not run, Docker missing) |
-| Agent prompt files, guardrail results | 4-7 | Partial (`retriever_agent.md`, `answer_agent.md`, `answer_agent_check.md`) |
+| README | 1, 7 | Partial (a screenshot of a real answer is missing) |
+| Postman collection or OpenAPI | 1, 7 | Done (both; the collection passes with Newman: 28 of 28 checks, stand-in LLM) |
+| JUnit, pytest and frontend tests | 1+ | Done |
+| docker-compose.yml, one command | 7 | Partial (complete, but never run: Docker missing. Image versions, Linux packages and file format were checked) |
+| Agent prompt files, guardrail results | 4-7 | Partial (three results need a real LLM) |
 | AGENTS.md | 1 | Done |
-| AI usage report | 7 | Planned |
-| Demo and code walkthrough | 7 | Planned |
+| AI usage report | 7 | Partial (the team writes what it learned) |
+| Demo and code walkthrough | 7 | Partial ([script](demo.md) ready; rehearsal and demo by the team) |

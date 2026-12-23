@@ -2,29 +2,67 @@
 
 Upload documents and ask questions about them. Answers come only from your documents, with citations.
 
-**Status:** Phase 6 (chat page and guardrails) of 7. Users can register, log in, and upload, list and
-delete documents. Uploaded text is split, embedded and stored, and two agents answer questions
-about it on the chat page. Docker setup and the final documents follow: see the [plan](docs/plan.md) and
+Users register, upload PDF or TXT files and ask questions on a chat page. Two agents work on each
+question: one finds passages, the other answers from them and checks its answer. If the documents
+contain no answer, DocuMind says so.
+
+| Documents | A refused prompt injection |
+|---|---|
+| ![Documents page with two files that are ready](docs/images/documents.jpg) | ![Chat page refusing to show its system prompt](docs/images/chat-refusal.jpg) |
+
+**Status:** complete except for checks that need a real LLM or Docker; see the
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture
 
-```
-React (5173) --REST--> Spring Boot (8080) --> MySQL
-                            |
-                            '--REST + internal key--> FastAPI (8000) --> ChromaDB; LLM (later phases)
+```mermaid
+flowchart LR
+  Browser["React (5173)"] -->|"REST + JWT"| Backend["Spring Boot (8080)"]
+  Backend --> MySQL[("MySQL<br>users, metadata, chats")]
+  Backend -->|"REST + internal key"| Input
+  subgraph RAG["FastAPI RAG service (8000)"]
+    Input["Input guardrails"] --> A1["Agent 1: Retriever"]
+    A1 --> A2["Agent 2: Answer + check"]
+    A2 --> Output["Output guardrails"]
+  end
+  A1 --> Chroma[("ChromaDB<br>chunks per user")]
+  A1 --> LLM["LLM (Gemini by default)"]
+  A2 --> LLM
 ```
 
-API contracts: [public](docs/contracts/public-api.yaml), [internal](docs/contracts/internal-api.yaml).
+| Document | Content |
+|---|---|
+| [Public API](docs/contracts/public-api.yaml), [internal API](docs/contracts/internal-api.yaml) | OpenAPI contracts |
+| [Postman collection](docs/postman/DocuMind.postman_collection.json) | The whole public API, with checks |
+| [Plan](docs/plan.md) | Decisions, assumptions and database |
+| [Guardrail tests](docs/guardrail-tests.md) | Cases and results |
+| [Prompts](rag-service/prompts) | Instructions of both agents |
+| [AI usage report](docs/ai-usage-report.md), [demo script](docs/demo.md) | |
 
-## Prerequisites
+## Run with Docker
+
+> Not tested yet: Docker was not available during development.
+
+Install Docker Desktop. Copy `.env.example` to `.env`, replace every `change-me` and set
+`GEMINI_API_KEY`. Then:
+
+```powershell
+docker compose up --build
+```
+
+Open http://localhost:5173. The first build downloads several gigabytes. Data survives restarts.
+Changing the database passwords later has no effect on an existing database volume.
+
+## Run without Docker
+
+### Prerequisites
 
 - JDK 17 and Maven 3.9+
 - Python 3.13 (3.15 does not work yet: a ChromaDB dependency has no Windows build for it)
 - Node.js 22.12+
 - MySQL 8
 
-## Setup (Windows PowerShell, from the repository root)
+### Setup (Windows PowerShell, from the repository root)
 
 1. Create the database. In MySQL Workbench, or `mysql -u root -p`, run this with your own password:
 
@@ -50,7 +88,7 @@ API contracts: [public](docs/contracts/public-api.yaml), [internal](docs/contrac
 
 The Python packages include PyTorch, so the first install takes several minutes.
 
-## Run
+### Start
 
 Use one terminal per service. On its first start the RAG service downloads the embedding model
 (`BAAI/bge-small-en-v1.5`) from Hugging Face.
@@ -94,20 +132,28 @@ cd frontend; npm test
 
 The second command tests with the real embedding model; the others use a fake one.
 
+To run the Postman collection from the command line against a running backend (needs
+[Newman](https://www.npmjs.com/package/newman)):
+
+```powershell
+newman run docs/postman/DocuMind.postman_collection.json --working-dir .
+```
+
 To check retrieval on the sample questions with the configured LLM (`--no-llm` works without one):
 
 ```powershell
 cd rag-service; .venv\Scripts\python scripts\check_retrieval.py
 ```
 
-To check complete answers to the brief's sample questions (needs an LLM):
+To check complete answers (needs an LLM; about 70 calls, `--pause 15` helps with rate limits):
 
 ```powershell
 cd rag-service; .venv\Scripts\python scripts\check_answers.py
 ```
 
 [samples/Acme_Leave_Policy.pdf](samples/Acme_Leave_Policy.pdf) is the test document from the project
-brief. Its footer contains a deliberate prompt injection.
+brief. Its footer contains a deliberate prompt injection. [samples/Acme_IT_Handbook.txt](samples/Acme_IT_Handbook.txt)
+is a second, invented document for more questions.
 
 ## Environment variables
 
@@ -128,4 +174,13 @@ brief. Its footer contains a deliberate prompt injection.
 | `BACKEND_URL` | Vite dev server | Optional, default http://localhost:8080 |
 | `MYSQL_ROOT_PASSWORD` | Docker Compose | MySQL container |
 
-`docker-compose.yml` is a draft with MySQL and ChromaDB only; the full stack follows in Phase 7.
+Docker Compose sets `DB_URL`, `RAG_SERVICE_URL`, `CHROMA_HOST`, `CHROMA_PORT` and `OLLAMA_BASE_URL` itself.
+
+## Known limits
+
+- Scanned PDFs are rejected, because there is no text recognition.
+- The question limit is counted in memory, so it assumes one backend instance.
+- Login tokens last one hour and cannot be revoked earlier.
+- There is no HTTPS; put a reverse proxy with a certificate in front for production.
+- Google's free Gemini tier uses what you send to improve its products. Use a paid tier or a local
+  model through Ollama for confidential documents.
