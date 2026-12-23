@@ -72,8 +72,7 @@ public class DocumentService {
 
     public void delete(UUID userId, UUID documentId) {
         Document document = documents.findByIdAndUserId(documentId, userId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_FOUND",
-                        "The document was not found."));
+                .orElseThrow(DocumentService::notFound);
         if (document.getStatus() == DocumentStatus.PROCESSING) {
             throw new ApiException(HttpStatus.CONFLICT, "DOCUMENT_PROCESSING",
                     "The document is still being processed. Please try again when it is finished.");
@@ -82,6 +81,10 @@ public class DocumentService {
         ragService.deleteDocument(documentId, userId);
         documents.delete(document);
         log.info("Deleted document {}", documentId);
+    }
+
+    static ApiException notFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_FOUND", "The document was not found.");
     }
 
     private static Path copyToTemporaryFile(MultipartFile file) {

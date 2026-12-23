@@ -1,6 +1,8 @@
 package com.documind.client;
 
 import com.documind.dto.RagHealthResponse;
+import com.documind.dto.RagQueryRequest;
+import com.documind.dto.RagQueryResponse;
 import java.nio.file.Path;
 import java.util.UUID;
 
@@ -14,6 +16,8 @@ public interface RagServiceClient {
 
     /** Succeeds even if there is nothing to remove. */
     void deleteDocument(UUID documentId, UUID userId);
+
+    RagQueryResponse query(RagQueryRequest request);
 
     record IngestCommand(UUID documentId, UUID userId, String filename, String contentType, Path file) {
     }
