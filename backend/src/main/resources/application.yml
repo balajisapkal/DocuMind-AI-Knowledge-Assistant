@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: documind-backend
+  config:
+    import: "optional:file:../.env[.properties],optional:file:./.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/documind}
+    username: ${DB_USERNAME:documind}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+documind:
+  rag-service:
+    base-url: ${RAG_SERVICE_URL:http://localhost:8000}
+    api-key: ${RAG_INTERNAL_API_KEY}
+    connect-timeout: 3s
+    read-timeout: 30s
+    health-timeout: 3s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
+      show-details: never
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:--}]"
