@@ -59,3 +59,45 @@ def test_failed_write_leaves_nothing_behind(
         store.replace_document(document, USER, "a.txt", chunks, [[1.0, 0.0], [1.0]])
 
     assert store.count(document, USER) == 0
+
+
+def store_chunk(store: ChunkStore, user_id, filename: str, vector: list[float], page=1):
+    document_id = uuid4()
+    chunk = Chunk(f"text of {filename}", 1, page)
+    store.replace_document(document_id, user_id, filename, [chunk], [vector])
+    return document_id
+
+
+def test_search_returns_best_first_with_cosine_scores(store: ChunkStore) -> None:
+    store_chunk(store, USER, "half.txt", [1.0, 1.0], page=None)
+    exact = store_chunk(store, USER, "exact.pdf", [2.0, 0.0], page=3)
+
+    best, second = store.search([1.0, 0.0], USER, None, k=5)
+
+    assert (best.filename, best.document_id, best.page, best.index) == ("exact.pdf", exact, 3, 1)
+    assert best.text == "text of exact.pdf"
+    assert best.score == pytest.approx(1, abs=1e-4)
+    assert second.page is None
+    assert second.score == pytest.approx(0.7071, abs=1e-3)
+
+
+def test_search_never_returns_another_users_chunks(store: ChunkStore) -> None:
+    secret = store_chunk(store, OTHER_USER, "salary.pdf", [1.0, 0.0])
+
+    assert store.search([1.0, 0.0], USER, None, k=5) == []
+    # Not even when the other user's document ID is known
+    assert store.search([1.0, 0.0], USER, secret, k=5) == []
+
+
+def test_search_can_be_limited_to_one_document(store: ChunkStore) -> None:
+    store_chunk(store, USER, "a.pdf", [1.0, 0.0])
+    wanted = store_chunk(store, USER, "b.pdf", [1.0, 1.0])
+
+    assert [c.filename for c in store.search([1.0, 0.0], USER, wanted, k=5)] == ["b.pdf"]
+
+
+def test_list_filenames_names_each_own_document_once(store: ChunkStore) -> None:
+    add(store, uuid4(), USER, count=3)
+    store_chunk(store, OTHER_USER, "salary.pdf", [1.0, 0.0])
+
+    assert store.list_filenames(USER) == ["a.txt"]

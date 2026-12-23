@@ -9,8 +9,10 @@ Python 3.13 (3.15 lacks ChromaDB dependencies on Windows), FastAPI, Pydantic, La
 - `app/schemas` Pydantic request and response models
 - `app/ingestion` parse, chunk, embed; `service.py` runs the pipeline
 - `app/vectorstore` all ChromaDB access
+- `app/llm` the only code that talks to an LLM provider
+- `app/agents` agents, their tools and prompt loading
 - `prompts/` one prompt file per agent
-- Added in later phases: `app/agents`, `app/graph`, `app/guardrails`, `app/llm`
+- Added in later phases: `app/graph`, `app/guardrails`
 
 ## Conventions
 
@@ -18,9 +20,13 @@ Python 3.13 (3.15 lacks ChromaDB dependencies on Windows), FastAPI, Pydantic, La
 - JSON uses camelCase, Python uses snake_case (see `schemas/base.py`).
 - Every router except health depends on `require_internal_key`.
 - Every ChromaDB call filters by `userId`. Never add one that does not.
+- Agent tools are created for one user. Never let an agent or LLM supply a user ID.
+- Send user text and file names to the LLM as JSON data, never inside the system prompt.
+- Do not log questions, queries or provider error messages.
+- After changing the embedding model, chunking or retriever prompt, run `scripts/check_retrieval.py`.
 - Slow work runs in threads: plain `def` endpoints or `run_in_threadpool`.
 - Do not add `BaseHTTPMiddleware`: it hides client disconnects, which ingestion relies on.
-- Tests never call a real LLM. Build the app with `create_app(settings, FakeEmbedder())`.
+- Tests never call a real LLM. Build the app with `create_app(settings, FakeEmbedder(), FakeLlm())`.
 - Tests that need the real embedding model are marked `model` and skipped by default.
 
 ## Commands

@@ -32,6 +32,18 @@ class FakeEmbedder:
         return [[b / 255 for b in hashlib.sha256(t.encode()).digest()[:8]] for t in texts]
 
 
+class FakeLlm:
+    """Stands in for LlmClient: gives prepared replies and records what it was sent."""
+
+    def __init__(self, *replies: str) -> None:
+        self.replies = list(replies)
+        self.calls: list[tuple[str, str]] = []
+
+    def complete(self, system: str, user: str) -> str:
+        self.calls.append((system, user))
+        return self.replies.pop(0)
+
+
 def make_pdf(*pages: str, password: str | None = None) -> bytes:
     pdf = FPDF()
     pdf.set_font("Helvetica", size=11)
@@ -53,6 +65,8 @@ def settings(tmp_path: Path) -> Settings:
         rag_internal_api_key=INTERNAL_KEY,
         chroma_host=None,
         chroma_path=tmp_path / "chroma",
+        gemini_api_key=None,
+        openai_api_key=None,
     )
 
 

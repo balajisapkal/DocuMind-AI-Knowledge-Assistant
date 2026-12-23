@@ -16,6 +16,11 @@ def test_settings_with_short_key_fail() -> None:
         Settings(_env_file=None, rag_internal_api_key="short")
 
 
+def test_other_providers_need_a_model_name() -> None:
+    with pytest.raises(ValidationError, match="LLM_MODEL"):
+        Settings(_env_file=None, rag_internal_api_key="a-long-enough-key", llm_provider="ollama")
+
+
 def test_settings_do_not_print_the_key() -> None:
     settings = Settings(_env_file=None, rag_internal_api_key="a-long-enough-secret")
 
