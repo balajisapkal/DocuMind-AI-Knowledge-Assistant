@@ -69,6 +69,7 @@ def settings(tmp_path: Path) -> Settings:
         chroma_path=tmp_path / "chroma",
         gemini_api_key=None,
         openai_api_key=None,
+        groq_api_key=None,
     )
 
 

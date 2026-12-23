@@ -24,6 +24,10 @@ class ReadTimeout(Exception):
     """Named like the errors of the HTTP libraries that providers use."""
 
 
+class TooManyRequests(Exception):
+    status_code = 429
+
+
 def wrapped_timeout() -> Exception:
     error = RuntimeError("provider error")
     error.__cause__ = ReadTimeout()
@@ -46,6 +50,7 @@ def test_joins_text_blocks_and_skips_reasoning() -> None:
         (ConnectionError("refused"), 503, "LLM_UNAVAILABLE"),
         (TimeoutError(), 504, "LLM_TIMEOUT"),
         (wrapped_timeout(), 504, "LLM_TIMEOUT"),
+        (TooManyRequests(), 503, "LLM_RATE_LIMITED"),
     ],
 )
 def test_failures_become_friendly_errors(error: Exception, status: int, code: str) -> None:
@@ -81,6 +86,7 @@ def test_missing_key_is_reported_only_when_used(key: str | None) -> None:
     [
         ({"llm_provider": "gemini", "gemini_api_key": "x"}, "ChatGoogleGenerativeAI"),
         ({"llm_provider": "openai", "openai_api_key": "x"}, "ChatOpenAI"),
+        ({"llm_provider": "groq", "groq_api_key": "x"}, "ChatOpenAI"),
         ({"llm_provider": "ollama"}, "ChatOllama"),
     ],
 )
@@ -93,3 +99,20 @@ def test_provider_is_chosen_by_configuration(options: dict, model_type: str) -> 
 
     assert type(model).__name__ == model_type
     assert model.model_dump().get("model", getattr(model, "model_name", "")).endswith("my-model")
+
+
+def test_groq_key_is_sent_only_to_groq() -> None:
+    settings = Settings(
+        _env_file=None,
+        rag_internal_api_key=INTERNAL_KEY,
+        llm_provider="groq",
+        llm_model="openai/gpt-oss-120b",
+        groq_api_key="x",
+        openai_api_key="other",
+    )
+
+    model = create_llm_client(settings)._model
+
+    assert model.openai_api_base == "https://api.groq.com/openai/v1"
+    assert model.openai_api_key.get_secret_value() == "x"
+    assert model.reasoning_effort == "low"

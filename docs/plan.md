@@ -35,7 +35,7 @@ Other assumptions:
 - Chat is limited to 20 questions in any 60 seconds per user (`documind.chat.questions-per-minute`).
   The count is kept in memory, so several backend instances would each allow the full limit.
 - Both services mask emails and phone numbers in finished log lines, stack traces included.
-- LLM provider defaults to Gemini and is swappable (OpenAI, Ollama).
+- LLM provider defaults to Gemini and is swappable (Groq, OpenAI, Ollama).
 
 ## Security decisions
 

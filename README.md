@@ -162,8 +162,8 @@ is a second, invented document for more questions.
 | `CORS_ALLOWED_ORIGINS` | Backend | Optional, default http://localhost:5173 |
 | `RAG_INTERNAL_API_KEY` | Backend, RAG service | Shared key, 16+ characters |
 | `RAG_SERVICE_URL` | Backend | Address of the RAG service |
-| `LLM_PROVIDER` | RAG service | `gemini` (default), `openai` or `ollama` |
-| `GEMINI_API_KEY`, `OPENAI_API_KEY` | RAG service | Key for the chosen provider |
+| `LLM_PROVIDER` | RAG service | `gemini` (default), `groq`, `openai` or `ollama` |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY` | RAG service | Key for the chosen provider |
 | `LLM_MODEL` | RAG service | Default `gemini-3.5-flash-lite`; required for other providers |
 | `OLLAMA_BASE_URL` | RAG service | Optional, default http://localhost:11434 |
 | `CHROMA_HOST`, `CHROMA_PORT` | RAG service | Optional; without a host ChromaDB runs inside the service |
