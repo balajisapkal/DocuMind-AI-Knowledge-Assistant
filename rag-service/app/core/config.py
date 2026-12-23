@@ -47,8 +47,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
 
     retrieval_top_k: int = Field(default=5, ge=1, le=20)
-    # Measured with the default embedding model: relevant passages score 0.6 and more,
-    # unrelated ones below 0.5. Choose again after changing the model.
+    # Measured with the default embedding model on the sample documents: relevant passages
+    # score 0.56 and more, unrelated ones 0.50 and less. Measure again after changing the model.
     min_score: float = Field(default=0.5, ge=0, le=1)
     history_messages: int = Field(default=6, ge=1)
     max_answer_length: int = Field(default=2000, ge=100)

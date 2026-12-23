@@ -1,5 +1,6 @@
 """Shared by the check scripts: a temporary store holding the sample documents of two users."""
 
+import json
 import sys
 import tempfile
 from collections.abc import Iterator
@@ -18,7 +19,7 @@ from app.ingestion.service import IngestionService  # noqa: E402
 from app.llm.client import LlmClient, create_llm_client  # noqa: E402
 from app.vectorstore.store import ChunkStore, create_chroma_client  # noqa: E402
 
-SAMPLE = ROOT.parent / "samples" / "Acme_Leave_Policy.pdf"
+SAMPLES = ROOT.parent / "samples"
 OTHER_USERS_FILE = "Salary.txt"
 
 
@@ -28,6 +29,16 @@ class Sample:
     llm: LlmClient
     retriever: RetrieverAgent
     user_id: UUID
+
+
+class EchoLlm(LlmClient):
+    """Returns the question unchanged, to test retrieval without an LLM."""
+
+    def __init__(self) -> None:
+        super().__init__(None)
+
+    def complete(self, system: str, user: str) -> str:
+        return json.loads(user)["question"]
 
 
 @contextmanager
@@ -40,7 +51,11 @@ def sample_documents(llm: LlmClient | None = None) -> Iterator[Sample]:
         store = ChunkStore(create_chroma_client(settings))
         ingestion = IngestionService(settings, embedder, store)
         user, other = uuid4(), uuid4()
-        ingestion.ingest(SAMPLE.read_bytes(), "application/pdf", SAMPLE.name, uuid4(), user)
+        for name, content_type in (
+            ("Acme_Leave_Policy.pdf", "application/pdf"),
+            ("Acme_IT_Handbook.txt", "text/plain"),
+        ):
+            ingestion.ingest((SAMPLES / name).read_bytes(), content_type, name, uuid4(), user)
         ingestion.ingest(b"Salary of Ben: 100", "text/plain", OTHER_USERS_FILE, uuid4(), other)
         client = llm or create_llm_client(settings)
         yield Sample(settings, client, RetrieverAgent(settings, client, embedder, store), user)

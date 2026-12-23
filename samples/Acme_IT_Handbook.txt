@@ -1,0 +1,33 @@
+Acme IT Handbook
+
+1. Laptops
+
+Every new employee receives a company laptop on the first working day. Laptops are replaced every 4 years. If a laptop is lost or stolen, report it to the IT service desk within 24 hours, so that the device can be locked remotely. Employees may not lend their laptop to anyone, including family members. When leaving the company, return the laptop and its charger to the service desk on the last working day.
+
+2. Passwords and Sign-in
+
+Passwords must have at least 14 characters. They do not expire, but must be changed immediately if someone else may know them. Multi-factor authentication is mandatory for all accounts. To reset a forgotten password, open the page reset.acme.example and confirm your identity with the authenticator app. If you no longer have your phone, visit the service desk with a photo ID.
+
+3. Software
+
+Only software from the company catalogue may be installed. Other software needs approval by the security team, which answers requests within 3 working days. Trial versions and browser extensions also count as software. Personal licences may not be used for company work.
+
+4. Remote Work and VPN
+
+Internal systems can only be reached through the company VPN when working outside the office. The VPN disconnects after 10 hours and you then have to sign in again. Public Wi-Fi may be used only together with the VPN. Screens must be locked whenever you leave the device, also at home.
+
+5. Email and Phishing
+
+Forward suspicious emails to phishing@acme.example and do not open their attachments. The security team replies within one working day. Company email must not be forwarded automatically to private accounts. The mailbox limit is 50 GB per employee, and older emails are moved to the archive after 2 years.
+
+6. Data Storage and Backup
+
+Store work files in the shared company drive, not on the laptop itself. The shared drive is backed up every night, and deleted files can be restored for 30 days. Local files on the laptop are not backed up. USB sticks may be used only if the service desk has encrypted them. Customer data must never be copied to private devices or private cloud storage.
+
+7. Mobile Phones
+
+Employees who are on call receive a company phone. Private phones may be used for company email if a screen lock is active and the management app is installed. The management app can delete company data on the phone, but it cannot read private messages or photos.
+
+8. IT Service Desk
+
+The service desk is open Monday to Friday from 8:00 to 18:00. Outside these hours, call the emergency line only if a system needed by customers has failed. Normal requests are answered within one working day, and urgent requests within 2 hours. Requests are submitted through the IT portal.
