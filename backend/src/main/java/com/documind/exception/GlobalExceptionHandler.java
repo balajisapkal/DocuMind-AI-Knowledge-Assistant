@@ -83,7 +83,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case BAD_REQUEST -> "The request is not valid.";
             case NOT_FOUND -> "The requested resource was not found.";
             case METHOD_NOT_ALLOWED -> "This method is not supported here.";
-            case PAYLOAD_TOO_LARGE -> "The file is too large.";
+            case PAYLOAD_TOO_LARGE -> "The file is too large. The limit is 10 MB.";
             case UNSUPPORTED_MEDIA_TYPE -> "This content type is not supported.";
             default -> status.is5xxServerError()
                     ? "Something went wrong. Please try again."
