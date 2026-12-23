@@ -24,6 +24,9 @@ Other assumptions:
 - JWTs last 1 hour; there is no refresh token.
 - Duplicate uploads are allowed.
 - Documents left PROCESSING by a restart become FAILED.
+- Minimum similarity score is 0.5. On the sample document relevant questions scored 0.61 or more and
+  unrelated ones 0.50 or less. Near misses overlap with real matches (resignation notice: 0.65), so
+  the Answer Agent must reject those.
 - LLM provider defaults to Gemini and is swappable (OpenAI, Ollama).
 
 ## Security decisions

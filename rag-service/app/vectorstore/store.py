@@ -1,5 +1,6 @@
 """Chunk storage in ChromaDB. Every operation is limited to one user."""
 
+from dataclasses import dataclass
 from uuid import UUID
 
 import chromadb
@@ -10,6 +11,16 @@ from app.core.config import Settings
 from app.ingestion.chunker import Chunk
 
 COLLECTION = "document_chunks"
+
+
+@dataclass(frozen=True)
+class FoundChunk:
+    text: str
+    document_id: UUID
+    filename: str
+    page: int | None
+    index: int
+    score: float  # cosine similarity; 1 means same direction
 
 
 def create_chroma_client(settings: Settings) -> ClientAPI:
@@ -56,6 +67,41 @@ class ChunkStore:
 
     def delete_document(self, document_id: UUID, user_id: UUID) -> None:
         self._collection.delete(where=_owned(document_id, user_id))
+
+    def search(
+        self, vector: list[float], user_id: UUID, document_id: UUID | None, k: int
+    ) -> list[FoundChunk]:
+        """The k most similar chunks of this user, best first."""
+        where = _owned(document_id, user_id) if document_id else {"userId": str(user_id)}
+        result = self._collection.query(
+            query_embeddings=[vector],
+            n_results=k,
+            where=where,
+            include=["documents", "metadatas", "distances"],
+        )
+        return [
+            FoundChunk(
+                text=text,
+                document_id=UUID(metadata["documentId"]),
+                filename=metadata["filename"],
+                page=metadata.get("page"),
+                index=metadata["chunkIndex"],
+                score=1 - distance,
+            )
+            for text, metadata, distance in zip(
+                result["documents"][0],
+                result["metadatas"][0],
+                result["distances"][0],
+                strict=True,
+            )
+        ]
+
+    def list_filenames(self, user_id: UUID) -> list[str]:
+        # Every document has exactly one chunk with index 1.
+        first_chunks = self._collection.get(
+            where={"$and": [{"userId": str(user_id)}, {"chunkIndex": 1}]}, include=["metadatas"]
+        )
+        return sorted(metadata["filename"] for metadata in first_chunks["metadatas"])
 
     def count(self, document_id: UUID, user_id: UUID) -> int:
         return len(self._collection.get(where=_owned(document_id, user_id), include=[])["ids"])

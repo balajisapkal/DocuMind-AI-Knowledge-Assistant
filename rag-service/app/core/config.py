@@ -2,9 +2,9 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _SERVICE_ROOT = Path(__file__).resolve().parents[2]
@@ -37,6 +37,31 @@ class Settings(BaseSettings):
     # Must stay below the backend's ingest-timeout, so that a document the backend has
     # given up on is never stored afterwards.
     ingest_timeout_seconds: float = 2700
+
+    llm_provider: Literal["gemini", "openai", "ollama"] = "gemini"
+    llm_model: str = "gemini-3.5-flash-lite"
+    # Per call. A question needs several calls within the backend's 30 seconds.
+    llm_timeout_seconds: float = Field(default=12, gt=0)
+    gemini_api_key: SecretStr | None = None
+    openai_api_key: SecretStr | None = None
+    ollama_base_url: str = "http://localhost:11434"
+
+    retrieval_top_k: int = Field(default=5, ge=1, le=20)
+    # Measured with the default embedding model: relevant passages score 0.6 and more,
+    # unrelated ones below 0.5. Choose again after changing the model.
+    min_score: float = Field(default=0.5, ge=0, le=1)
+    history_messages: int = Field(default=6, ge=1)
+
+    @field_validator("chroma_host", "gemini_api_key", "openai_api_key", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @model_validator(mode="after")
+    def _model_fits_provider(self) -> Self:
+        if self.llm_provider != "gemini" and "llm_model" not in self.model_fields_set:
+            raise ValueError(f"LLM_MODEL must be set when LLM_PROVIDER is {self.llm_provider}")
+        return self
 
 
 @lru_cache
