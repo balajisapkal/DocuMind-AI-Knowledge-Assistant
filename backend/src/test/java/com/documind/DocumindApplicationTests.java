@@ -1,6 +1,7 @@
 package com.documind;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,7 +51,7 @@ class DocumindApplicationTests {
 
     @Test
     void unknownPath_returnsSharedErrorFormat() throws Exception {
-        mockMvc.perform(get("/api/missing"))
+        mockMvc.perform(get("/api/missing").with(jwt()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"))
                 .andExpect(jsonPath("$.fieldErrors").isEmpty());

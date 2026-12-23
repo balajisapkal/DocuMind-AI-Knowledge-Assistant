@@ -5,6 +5,8 @@ spring:
     password: ""
 
 documind:
+  jwt:
+    secret: test-jwt-secret-that-is-long-enough-123
   rag-service:
     base-url: http://localhost:1
     api-key: test-internal-key-123
