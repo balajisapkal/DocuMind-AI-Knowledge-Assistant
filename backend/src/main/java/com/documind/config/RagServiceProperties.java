@@ -15,7 +15,8 @@ public record RagServiceProperties(
         @NotNull @Size(min = 16) String apiKey,
         @NotNull Duration connectTimeout,
         @NotNull Duration readTimeout,
-        @NotNull Duration healthTimeout) {
+        @NotNull Duration healthTimeout,
+        @NotNull Duration ingestTimeout) {
 
     /** Keeps the key out of logs. */
     @Override

@@ -26,6 +26,11 @@ public class RagClientConfig {
         return build(builder, properties, properties.healthTimeout());
     }
 
+    @Bean
+    public RestClient ragIngestRestClient(RestClient.Builder builder, RagServiceProperties properties) {
+        return build(builder, properties, properties.ingestTimeout());
+    }
+
     private static RestClient build(RestClient.Builder builder, RagServiceProperties properties, Duration timeout) {
         // Uvicorn does not support the HTTP/2 upgrade that the JDK client attempts by default.
         HttpClient httpClient = HttpClient.newBuilder()

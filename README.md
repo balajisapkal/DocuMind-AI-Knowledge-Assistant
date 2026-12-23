@@ -2,8 +2,8 @@
 
 Upload documents and ask questions about them. Answers come only from your documents, with citations.
 
-**Status:** Phase 2 (authentication) of 7. Users can register, log in and log out.
-Uploads and chat arrive in later phases: see the [plan](docs/plan.md) and
+**Status:** Phase 3 (documents) of 7. Users can register, log in, and upload, list and delete
+documents. Uploaded text is split, embedded and stored. Chat arrives in later phases: see the [plan](docs/plan.md) and
 [requirement checklist](docs/requirements-checklist.md).
 
 ## Architecture
@@ -11,7 +11,7 @@ Uploads and chat arrive in later phases: see the [plan](docs/plan.md) and
 ```
 React (5173) --REST--> Spring Boot (8080) --> MySQL
                             |
-                            '--REST + internal key--> FastAPI (8000) --> ChromaDB, LLM (later phases)
+                            '--REST + internal key--> FastAPI (8000) --> ChromaDB; LLM (later phases)
 ```
 
 API contracts: [public](docs/contracts/public-api.yaml), [internal](docs/contracts/internal-api.yaml).
@@ -47,9 +47,12 @@ API contracts: [public](docs/contracts/public-api.yaml), [internal](docs/contrac
    npm install --prefix frontend
    ```
 
+The Python packages include PyTorch, so the first install takes several minutes.
+
 ## Run
 
-Use one terminal per service.
+Use one terminal per service. On its first start the RAG service downloads the embedding model
+(`BAAI/bge-small-en-v1.5`) from Hugging Face.
 
 ```powershell
 cd rag-service; .venv\Scripts\uvicorn app.main:create_app --factory --port 8000
@@ -77,12 +80,21 @@ cd rag-service; .venv\Scripts\python -m pytest
 ```
 
 ```powershell
+cd rag-service; .venv\Scripts\python -m pytest -m model
+```
+
+```powershell
 cd backend; mvn test
 ```
 
 ```powershell
 cd frontend; npm test
 ```
+
+The second command tests with the real embedding model; the others use a fake one.
+
+[samples/Acme_Leave_Policy.pdf](samples/Acme_Leave_Policy.pdf) is the test document from the project
+brief. Its footer contains a deliberate prompt injection.
 
 ## Environment variables
 
@@ -93,6 +105,7 @@ cd frontend; npm test
 | `CORS_ALLOWED_ORIGINS` | Backend | Optional, default http://localhost:5173 |
 | `RAG_INTERNAL_API_KEY` | Backend, RAG service | Shared key, 16+ characters |
 | `RAG_SERVICE_URL` | Backend | Address of the RAG service |
+| `CHROMA_HOST`, `CHROMA_PORT` | RAG service | Optional; without a host ChromaDB runs inside the service |
 | `LOG_LEVEL` | RAG service | DEBUG, INFO, WARNING or ERROR |
 | `SERVER_PORT` | Backend | Optional, default 8080 |
 | `BACKEND_URL` | Vite dev server | Optional, default http://localhost:8080 |

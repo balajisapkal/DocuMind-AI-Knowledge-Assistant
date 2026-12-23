@@ -9,7 +9,7 @@ export const AUTH_RESPONSE = {
   user: { id: '1', name: 'Asha', email: 'asha@example.com' },
 };
 
-export const HEALTHY = { components: { db: { status: 'UP' }, ragService: { status: 'UP' } } };
+export const NO_DOCUMENTS = [];
 
 export function signIn(overrides = {}) {
   return saveSession({ ...AUTH_RESPONSE, ...overrides });

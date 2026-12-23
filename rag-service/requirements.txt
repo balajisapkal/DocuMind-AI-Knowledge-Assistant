@@ -1,4 +1,13 @@
 fastapi==0.168.4
-uvicorn[standard]>=0.35,<1.0
-pydantic>=2.11,<3.0
-pydantic-settings>=2.10,<3.0
+uvicorn[standard]>=0.58,<1.0
+pydantic>=2.14,<3.0
+pydantic-settings>=2.16,<3.0
+python-multipart>=0.0.20,<1.0
+
+# Ingestion
+pypdf>=7.4,<8.0
+cryptography>=45
+langchain-core>=1.9,<2.0
+langchain-text-splitters>=1.2,<2.0
+sentence-transformers>=6.3,<7.0
+chromadb==1.5.9

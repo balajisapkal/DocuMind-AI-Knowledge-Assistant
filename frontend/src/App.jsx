@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import AppLayout from './components/AppLayout.jsx';
 import AuthProvider from './context/AuthProvider.jsx';
+import DocumentsPage from './pages/DocumentsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -18,8 +19,9 @@ export default function App() {
             <Route path="register" element={<RegisterPage />} />
           </Route>
           <Route element={<ProtectedRoute />}>
-            <Route index element={<StatusPage />} />
+            <Route index element={<DocumentsPage />} />
           </Route>
+          <Route path="status" element={<StatusPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

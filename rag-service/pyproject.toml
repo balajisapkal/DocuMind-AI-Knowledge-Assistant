@@ -6,6 +6,8 @@ requires-python = ">=3.11,<3.15"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-m 'not model'"
+markers = ["model: uses the real embedding model; run with -m model"]
 
 [tool.ruff]
 line-length = 100

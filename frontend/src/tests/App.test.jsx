@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient, { ApiRequestError } from '../api/client.js';
-import { renderAt, signIn } from './helpers.jsx';
+import { renderAt } from './helpers.jsx';
 
 function healthBody(ragStatus) {
   return { data: { components: { db: { status: 'UP' }, ragService: { status: ragStatus } } } };
@@ -15,13 +15,12 @@ describe('App', () => {
   let get;
 
   beforeEach(() => {
-    signIn();
     get = vi.spyOn(apiClient, 'get');
   });
 
   it('shows which service is unavailable', async () => {
     get.mockResolvedValue(healthBody('DOWN'));
-    renderAt('/');
+    renderAt('/status');
 
     expect(screen.getByText('Checking services…')).toBeInTheDocument();
     await screen.findByText('Database');
@@ -32,7 +31,7 @@ describe('App', () => {
   it('shows an error and recovers when checked again', async () => {
     get.mockRejectedValueOnce(new ApiRequestError({ message: 'Cannot reach the server.' }));
     get.mockResolvedValueOnce(healthBody('UP'));
-    renderAt('/');
+    renderAt('/status');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server.');
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));

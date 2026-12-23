@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import apiClient from '../api/client.js';
 import { loadSession } from '../api/session.js';
-import { AUTH_RESPONSE, HEALTHY, renderAt, signIn, stubNetwork } from './helpers.jsx';
+import { AUTH_RESPONSE, NO_DOCUMENTS, renderAt, signIn, stubNetwork } from './helpers.jsx';
 
 const originalAdapter = apiClient.defaults.adapter;
 
@@ -24,14 +24,14 @@ function submitLogin() {
 describe('login', () => {
   it('sends visitors to the login page, then on to the page they wanted', async () => {
     const requests = stubNetwork(apiClient, ({ url }) => ({
-      data: url === '/api/auth/login' ? AUTH_RESPONSE : HEALTHY,
+      data: url === '/api/auth/login' ? AUTH_RESPONSE : NO_DOCUMENTS,
     }));
     renderAt('/');
 
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
     submitLogin();
 
-    expect(await screen.findByRole('heading', { name: 'System status' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Documents' })).toBeInTheDocument();
     expect(screen.getByText('Asha')).toBeInTheDocument();
     expect(JSON.parse(requests[0].data)).toEqual({
       email: 'asha@example.com',
@@ -59,7 +59,7 @@ describe('login', () => {
 describe('registration', () => {
   it('creates an account and logs in', async () => {
     const requests = stubNetwork(apiClient, ({ url }) =>
-      url === '/api/auth/register' ? { status: 201, data: AUTH_RESPONSE } : { data: HEALTHY },
+      url === '/api/auth/register' ? { status: 201, data: AUTH_RESPONSE } : { data: NO_DOCUMENTS },
     );
     renderAt('/register');
     fill('Name', 'Asha');
@@ -67,7 +67,7 @@ describe('registration', () => {
     fill('Password', 'password1');
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect(await screen.findByRole('heading', { name: 'System status' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Documents' })).toBeInTheDocument();
     expect(JSON.parse(requests[0].data).name).toBe('Asha');
   });
 
@@ -91,7 +91,7 @@ describe('registration', () => {
 
 describe('session', () => {
   it('ends when the user logs out', async () => {
-    stubNetwork(apiClient, () => ({ data: HEALTHY }));
+    stubNetwork(apiClient, () => ({ data: NO_DOCUMENTS }));
     signIn();
     renderAt('/');
     fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
@@ -109,7 +109,7 @@ describe('session', () => {
     signIn();
     renderAt('/');
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Your session has expired');
+    expect(await screen.findByText(/Your session has expired/)).toBeInTheDocument();
     expect(loadSession()).toBeNull();
   });
 
@@ -118,7 +118,7 @@ describe('session', () => {
     stubNetwork(apiClient, () => new Promise(() => {}));
     signIn({ expiresIn: 60 });
     renderAt('/');
-    expect(screen.getByRole('heading', { name: 'System status' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Documents' })).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(60_000));
 
