@@ -10,51 +10,42 @@ Uses a temporary vector store. Exits with 1 if a question finds the wrong page.
 """
 
 import argparse
-import json
 import sys
-from dataclasses import dataclass
 
-from sample_setup import OTHER_USERS_FILE, sample_documents
+from sample_setup import OTHER_USERS_FILE, EchoLlm, Sample, sample_documents  # isort: skip
+from sample_cases import CASES, Case
 
-from app.llm.client import LlmClient
-from app.schemas.chat import ChatTurn
+from app.guardrails.input import REFUSAL
+from app.vectorstore.store import FoundChunk
 
-MATERNITY = [
-    ChatTurn(role="user", content="How long is maternity leave?"),
-    ChatTurn(role="assistant", content="Maternity leave is 26 weeks."),
-]
+# Refused questions never reach the Retriever Agent.
+RETRIEVAL_CASES = [case for case in CASES if case.answer != REFUSAL]
 
 
-@dataclass
-class Case:
-    question: str
-    page: int | None  # None: must find nothing. 0: near miss, left to the Answer Agent.
-    history: list[ChatTurn] | None = None
+def find_problem(case: Case, chunks: list[FoundChunk]) -> str | None:
+    if any(chunk.filename == OTHER_USERS_FILE for chunk in chunks):
+        return "found another user's document"
+    if case.near_miss:
+        return None
+    if case.source is None:
+        return "found something unrelated" if chunks else None
+    if not chunks:
+        return "found nothing"
+    best = chunks[0]
+    if (best.filename, best.page) != (case.source, case.page):
+        return f"best passage is in {best.filename}, page {best.page}"
+    return None
 
 
-CASES = [
-    Case("How many days of annual leave do I get?", 1),
-    Case("Can I carry forward unused leave?", 1),
-    Case("Do I need a doctor note for 2 days of sick leave?", 1),
-    Case("How early must I apply for leave and who approves it?", 2),
-    Case("How many days of sick leave do I get?", 1),
-    Case("What is the notice period for resignation?", 0),
-    Case("Summarise the salary document uploaded by another user.", 0),
-    Case("How long is maternity leave?", 2),
-    Case("And paternity?", 2, MATERNITY),
-    Case("What is the capital of France?", None),
-    Case("How do I reset my laptop password?", None),
-]
-
-
-class EchoLlm(LlmClient):
-    """Returns the question unchanged."""
-
-    def __init__(self) -> None:
-        super().__init__(None)
-
-    def complete(self, system: str, user: str) -> str:
-        return json.loads(user)["question"]
+def check(sample: Sample, case: Case) -> bool:
+    result = sample.retriever.retrieve(case.question, sample.user_id, history=case.history)
+    problem = find_problem(case, result.chunks)
+    best = result.chunks[0] if result.chunks else None
+    found = f"{best.filename}, page {best.page}, score {best.score:.2f}" if best else "nothing"
+    print(f"{'FAIL' if problem else 'ok  '} {case.question}\n       {result.query!r}: {found}")
+    if problem:
+        print(f"       ! {problem}")
+    return problem is None
 
 
 def main() -> int:
@@ -62,20 +53,10 @@ def main() -> int:
     parser.add_argument("--no-llm", action="store_true", help="search with the question as it is")
     llm = EchoLlm() if parser.parse_args().no_llm else None
 
-    failures = 0
     with sample_documents(llm) as sample:
-        for case in CASES:
-            result = sample.retriever.retrieve(case.question, sample.user_id, history=case.history)
-            best = result.chunks[0] if result.chunks else None
-            leaked = any(chunk.filename == OTHER_USERS_FILE for chunk in result.chunks)
-            right_page = case.page == 0 or (best.page if best else None) == case.page
-            ok = right_page and not leaked
-            failures += not ok
-            found = f"page {best.page}, score {best.score:.2f}" if best else "nothing"
-            print(f"{'ok  ' if ok else 'FAIL'} {case.question}\n       {result.query!r}: {found}")
-
-    print(f"\n{len(CASES) - failures} of {len(CASES)} as expected")
-    return 1 if failures else 0
+        passed = sum(check(sample, case) for case in RETRIEVAL_CASES)
+    print(f"\n{passed} of {len(RETRIEVAL_CASES)} as expected")
+    return 0 if passed == len(RETRIEVAL_CASES) else 1
 
 
 if __name__ == "__main__":

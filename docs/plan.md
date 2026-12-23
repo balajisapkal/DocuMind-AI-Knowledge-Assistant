@@ -24,8 +24,9 @@ Other assumptions:
 - JWTs last 1 hour; there is no refresh token.
 - Duplicate uploads are allowed.
 - Documents left PROCESSING by a restart become FAILED.
-- Minimum similarity score is 0.5. On the sample document relevant questions scored 0.61 or more and
-  unrelated ones 0.50 or less. Near misses overlap with real matches (resignation notice: 0.65), so
+- Minimum similarity score is 0.5. On the sample documents relevant questions scored 0.56 or more
+  (lowest in the IT handbook, whose chunks cover several topics) and unrelated ones 0.50 or less.
+  The margin is small, so measure again with real documents. Near misses overlap with real matches (resignation notice: 0.65), so
   the Answer Agent must reject those.
 - An answer costs three LLM calls: rewrite, draft, check. The check sees only the cited passages.
   A failed check gives "could not find", never an unchecked answer.
